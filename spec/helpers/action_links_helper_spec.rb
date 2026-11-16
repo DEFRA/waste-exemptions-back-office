@@ -690,6 +690,34 @@ RSpec.describe ActionLinksHelper do
     end
   end
 
+  describe "#can_display_card_refund_link?" do
+    let(:registration) { create(:registration, account: build(:account)) }
+
+    context "with a refundable card payment" do
+      before do
+        registration.account.payments << build(:payment, :success,
+                                               payment_type: WasteExemptionsEngine::Payment::PAYMENT_TYPE_GOVPAY,
+                                               govpay_id: "govpay-payment-id")
+      end
+
+      it { expect(helper.can_display_card_refund_link?(registration)).to be true }
+    end
+
+    context "with only a bank transfer payment" do
+      before do
+        registration.account.payments << build(:payment, :bank_transfer)
+      end
+
+      it { expect(helper.can_display_card_refund_link?(registration)).to be false }
+    end
+
+    context "with no overpayment" do
+      let(:registration) { build(:registration, account: build(:account, balance: 0)) }
+
+      it { expect(helper.can_display_card_refund_link?(registration)).to be false }
+    end
+  end
+
   describe "#can_display_reversal_link?" do
     context "with an overpayment" do
       let(:registration) { create(:registration, account: build(:account)) }

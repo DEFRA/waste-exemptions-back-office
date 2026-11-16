@@ -69,6 +69,7 @@ RSpec.describe "Payment details" do
         expect(response.body).to include I18n.t("#{i18n_details_section}.refunds.headers.date")
         expect(response.body).to include I18n.t("#{i18n_details_section}.refunds.headers.reference")
         expect(response.body).to include I18n.t("#{i18n_details_section}.refunds.headers.comments")
+        expect(response.body).to include I18n.t("#{i18n_details_section}.refunds.headers.status")
         expect(response.body).to include I18n.t("#{i18n_details_section}.refunds.headers.amount")
       end
     end
@@ -302,6 +303,39 @@ RSpec.describe "Payment details" do
 
         it "displays the refund payment link" do
           expect(response.body).to include(I18n.t("#{i18n_actions_section}.links.record_refund"))
+        end
+      end
+    end
+
+    describe "refund card payment link" do
+      let(:payment) do
+        create(:payment, :success,
+               payment_type: WasteExemptionsEngine::Payment::PAYMENT_TYPE_GOVPAY,
+               govpay_id: "govpay-payment-id",
+               account:)
+      end
+
+      before do
+        sign_in(user)
+
+        account.payments << payment
+
+        get registration_payment_details_path(registration.reference)
+      end
+
+      context "when user does not have refund_card_payment permission" do
+        let(:user) { create(:user, :developer) }
+
+        it "does not display the refund card payment link" do
+          expect(response.body).not_to include(I18n.t("#{i18n_actions_section}.links.refund_card_payment"))
+        end
+      end
+
+      context "when user has refund_card_payment permission" do
+        let(:user) { create(:user, :admin_team_lead) }
+
+        it "displays the refund card payment link" do
+          expect(response.body).to include(I18n.t("#{i18n_actions_section}.links.refund_card_payment"))
         end
       end
     end

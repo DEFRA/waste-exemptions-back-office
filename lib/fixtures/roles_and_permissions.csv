@@ -31,6 +31,7 @@ add_charge_adjustment,                     ,                         ,          
 add_payment,                               ,                         ,               Y,         Y,                ,               Y,               ,            Y
 reverse_payment,                           ,                         ,               Y,         Y,                ,               Y,               ,            Y
 refund_payment,                            ,                         ,                ,         Y,                ,               Y,               ,            Y
+refund_card_payment,                       ,                         ,                ,          ,                ,               Y,               ,             
 writeoff_payment,                          ,                         ,               Y,         Y,                ,               Y,               ,            Y
 mark_as_legacy_bulk_or_linear,             ,                         ,               Y,         Y,                ,                ,               ,            
 manage_permit_application,                 ,                         ,                ,         Y,               Y,                ,              Y,            

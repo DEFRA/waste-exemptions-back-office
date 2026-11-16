@@ -215,6 +215,14 @@ module WasteExemptionsEngine
           expect(result).to include(refund, reversal)
           expect(result).not_to include(regular_payment)
         end
+
+        it "includes refunds which are still awaiting confirmation from Govpay" do
+          submitted_refund = create(:payment,
+                                    payment_type: Payment::PAYMENT_TYPE_REFUND,
+                                    payment_status: Payment::PAYMENT_STATUS_SUBMITTED)
+
+          expect(described_class.refunds_and_reversals).to include(submitted_refund)
+        end
       end
 
       describe ".excluding_refunds_and_reversals" do
@@ -252,6 +260,47 @@ module WasteExemptionsEngine
 
           expect(result).to include(bank_transfer, govpay)
           expect(result).not_to include(refund, fully_refunded_payment, reversed_payment)
+        end
+      end
+
+      describe ".card_refundable" do
+        let(:account) { create(:account) }
+        let!(:card_payment) do
+          create(:payment, :success,
+                 account: account,
+                 payment_amount: 100,
+                 payment_type: Payment::PAYMENT_TYPE_GOVPAY,
+                 govpay_id: "govpay-payment-id")
+        end
+
+        it "includes successful card payments with an amount available to refund" do
+          expect(described_class.card_refundable).to include(card_payment)
+        end
+
+        it "excludes payments which were not made by card" do
+          bank_transfer = create(:payment, :bank_transfer, payment_amount: 100)
+
+          expect(described_class.card_refundable).not_to include(bank_transfer)
+        end
+
+        it "excludes card payments which have no Govpay id" do
+          legacy_card_payment = create(:payment, :success,
+                                       payment_amount: 100,
+                                       payment_type: Payment::PAYMENT_TYPE_GOVPAY,
+                                       govpay_id: nil)
+
+          expect(described_class.card_refundable).not_to include(legacy_card_payment)
+        end
+
+        it "excludes card payments with a refund already in progress" do
+          create(:payment,
+                 account: account,
+                 associated_payment: card_payment,
+                 payment_amount: -100,
+                 payment_type: Payment::PAYMENT_TYPE_REFUND,
+                 payment_status: Payment::PAYMENT_STATUS_SUBMITTED)
+
+          expect(described_class.card_refundable).not_to include(card_payment)
         end
       end
 

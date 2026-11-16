@@ -52,6 +52,11 @@ Rails.application.routes.draw do
               path: "record-refund",
               path_names: { new: ":payment_id/new" }
 
+    resources :card_refunds,
+              only: %i[index new create],
+              path: "refund-card-payment",
+              path_names: { new: ":payment_id/new" }
+
     resources :record_reversals,
               only: %i[index new create],
               path: "record-reversal",

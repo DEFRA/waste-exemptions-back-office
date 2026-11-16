@@ -1,0 +1,33 @@
+en:
+  card_refunds:
+    index:
+      title: &index_title Which payment do you want to refund?
+      heading: *index_title
+      headers:
+        date: Date
+        reference: Reference
+        payment_type: Payment type
+        amount: Amount
+        action: Action
+      refund_payment: Refund payment
+    new:
+      title: &new_title Confirm the payment refund
+      heading: *new_title
+      total_amount_paid: Total amount paid
+      refund_amount: Refund amount
+      reason: Reason
+      confirm_button: Confirm
+    create:
+      success: Refund request was sent to Govpay
+  activemodel:
+    errors:
+      models:
+        card_refund_form:
+          attributes:
+            comments:
+              blank: Enter a reason for the refund
+              too_long: The reason must be 500 characters or fewer
+            payment:
+              payment_missing: Payment to refund is missing
+              not_a_card_payment: Only card payments can be refunded through Govpay
+              nothing_to_refund: There is no amount available to refund for this payment
