@@ -31,6 +31,7 @@ class PermitApplicationsController < ApplicationController
     @resource.update(
       permit_application_number: nil,
       permit_application_status: nil,
+      permit_application_updated_at: nil,
       reason_for_change: t(".reason_for_change")
     )
     flash_success(t(".success"))

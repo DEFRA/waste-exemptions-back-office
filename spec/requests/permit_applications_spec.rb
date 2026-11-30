@@ -149,6 +149,13 @@ RSpec.describe "Permit applications" do
       expect(response.body).to include("You have unmarked this registration as permit application in progress")
     end
 
+    it "clears the permit application update date" do
+      marked_registration.update(permit_application_updated_at: Time.zone.now)
+
+      expect { delete registration_permit_application_path(marked_registration.reference) }
+        .to change { marked_registration.reload.permit_application_updated_at }.to(nil)
+    end
+
     context "when the user does not have permission" do
       let(:user) { create(:user, :admin_team_user) }
 
