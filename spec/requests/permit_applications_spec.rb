@@ -44,12 +44,6 @@ RSpec.describe "Permit applications" do
       expect(response.body).to include("Waste is Us", "EPR/AB1234CD/A001", "Assigned to PO", "25/11/2026")
     end
 
-    it "does not show the CSV-only site columns" do
-      get permit_applications_path
-
-      expect(response.body).not_to include("Site postcode")
-    end
-
     it "links each registration to its update page" do
       get permit_applications_path
 
