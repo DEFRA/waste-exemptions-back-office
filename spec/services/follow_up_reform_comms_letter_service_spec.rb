@@ -27,25 +27,40 @@ RSpec.describe FollowUpReformCommsLetterService do
 
     it_behaves_like "a reform comms letter service"
 
-    it "sends one letter with the unique reference and the registration numbers, using the reference for Notify too" do
-      run_service
+    context "when the follow-up emails to the registrations were not delivered" do
+      def add_email(registration, sent_to:, status: "permanent-failure",
+                    template_label: FollowUpReformCommsEmailService::TEMPLATE_LABEL)
+        registration.communication_logs << create(:communication_log, :email, sent_to:, status:, template_label:)
+      end
 
-      expect(notify_client).to have_received(:send_letter).once.with(
-        template_id: described_class::TEMPLATE_ID,
-        reference: "A12BC9",
-        personalisation: {
-          first_name: "Jane",
-          last_name: "Smith",
-          "address_line_1" => "Jane Smith",
-          "address_line_2" => "Acme Ltd",
-          "address_line_3" => "1",
-          "address_line_4" => "High Street",
-          "address_line_5" => "Bristol",
-          "address_line_6" => "BS1 1AA",
-          unique_reference: "A12BC9",
-          registration_numbers: registrations.map(&:reference).join(", ")
-        }
-      )
+      before do
+        add_email(registrations.first, sent_to: "jane@example.com")
+        add_email(registrations.last, sent_to: "jane@example.com", status: "temporary-failure")
+        add_email(registrations.last, sent_to: "smith@example.com", status: "technical-failure")
+      end
+
+      it "sends one letter with the addresses, the unique reference and the registration numbers, using the " \
+         "reference for Notify too" do
+        run_service
+
+        expect(notify_client).to have_received(:send_letter).once.with(
+          template_id: described_class::TEMPLATE_ID,
+          reference: "A12BC9",
+          personalisation: {
+            first_name: "Jane",
+            last_name: "Smith",
+            "address_line_1" => "Jane Smith",
+            "address_line_2" => "Acme Ltd",
+            "address_line_3" => "1",
+            "address_line_4" => "High Street",
+            "address_line_5" => "Bristol",
+            "address_line_6" => "BS1 1AA",
+            email_address: "jane@example.com, smith@example.com",
+            unique_reference_code: "A12BC9",
+            reference: registrations.map(&:reference).join(", ")
+          }
+        )
+      end
     end
 
     it "uses a different Notify template from the October reform comms letter" do

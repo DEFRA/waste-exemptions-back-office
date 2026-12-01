@@ -22,8 +22,21 @@ class FollowUpReformCommsLetterService < ReformCommsLetterService
 
   def personalisation(registrations)
     super.merge(
-      unique_reference: @unique_reference,
-      registration_numbers: registrations.map(&:reference).join(", ")
+      email_address: undelivered_email_addresses(registrations).join(", "),
+      unique_reference_code: @unique_reference,
+      reference: registrations.map(&:reference).join(", ")
     )
+  end
+
+  # The addresses the follow-up email to the registrations could not be delivered to
+  def undelivered_email_addresses(registrations)
+    WasteExemptionsEngine::RegistrationCommunicationLog
+      .joins(:communication_log)
+      .where(registration_id: registrations.map(&:id),
+             communication_logs: { template_label: FollowUpReformCommsEmailService::TEMPLATE_LABEL,
+                                   status: SendFollowUpReformCommsEmailsService::UNDELIVERED_STATUSES })
+      .distinct
+      .order("communication_logs.sent_to")
+      .pluck("communication_logs.sent_to")
   end
 end

@@ -138,7 +138,7 @@ RSpec.describe SendFollowUpReformCommsLettersService do
       it "sends one letter, using the unique reference in it as the Notify reference too" do
         service
 
-        expect(sent_letters.sole).to include(reference: sent_letters.sole[:personalisation][:unique_reference])
+        expect(sent_letters.sole).to include(reference: sent_letters.sole[:personalisation][:unique_reference_code])
       end
 
       it "records the letter in the communication history of each registration it covers" do
