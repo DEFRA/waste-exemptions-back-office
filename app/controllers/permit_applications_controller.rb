@@ -5,8 +5,8 @@ class PermitApplicationsController < ApplicationController
 
   REGISTRATIONS_PER_PAGE = 100
 
-  before_action :authorize_index, only: :index
-  before_action :authorize, except: :index
+  before_action :authorize
+  before_action :find_resource, except: :index
   before_action :redirect_unless_can_be_marked, only: %i[new create]
   before_action :redirect_unless_marked, only: %i[edit update destroy]
 
@@ -60,13 +60,12 @@ class PermitApplicationsController < ApplicationController
 
   private
 
-  def authorize_index
+  def authorize
     authorize! :manage_permit_application, WasteExemptionsEngine::Registration
   end
 
-  def authorize
+  def find_resource
     @resource = WasteExemptionsEngine::Registration.find_by(reference: params[:registration_reference])
-    authorize! :manage_permit_application, @resource
   end
 
   def redirect_unless_can_be_marked
