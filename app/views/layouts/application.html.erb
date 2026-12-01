@@ -104,8 +104,8 @@
 
               <% if can?(:manage_permit_application, WasteExemptionsEngine::Registration) %>
                 <li class="govuk-service-navigation__item">
-                  <%= link_to t("layouts.application.menu.permit_applications_list"),
-                              main_app.permit_applications_list_path,
+                  <%= link_to t("layouts.application.menu.permit_applications"),
+                              main_app.permit_applications_path,
                               class: "govuk-service-navigation__link" %>
                 </li>
               <% end %>

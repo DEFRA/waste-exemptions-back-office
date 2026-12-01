@@ -3,9 +3,29 @@
 class PermitApplicationsController < ApplicationController
   include CanSetFlashMessages
 
-  before_action :authorize
+  REGISTRATIONS_PER_PAGE = 100
+
+  before_action :authorize_index, only: :index
+  before_action :authorize, except: :index
   before_action :redirect_unless_can_be_marked, only: %i[new create]
   before_action :redirect_unless_marked, only: %i[edit update destroy]
+
+  def index
+    respond_to do |format|
+      format.html do
+        @registrations = WasteExemptionsEngine::Registration.permit_application_in_progress
+                                                            .order(id: :asc)
+                                                            .page(params[:page])
+                                                            .per(REGISTRATIONS_PER_PAGE)
+      end
+
+      format.csv do
+        timestamp = Time.zone.now.strftime("%Y-%m-%d_%H:%M")
+        send_data Reports::PermitApplicationsExportService.run,
+                  filename: "permit_applications_in_progress_#{timestamp}.csv"
+      end
+    end
+  end
 
   def new
     @permit_application_form = PermitApplicationForm.new(registration: @resource)
@@ -39,6 +59,10 @@ class PermitApplicationsController < ApplicationController
   end
 
   private
+
+  def authorize_index
+    authorize! :manage_permit_application, WasteExemptionsEngine::Registration
+  end
 
   def authorize
     @resource = WasteExemptionsEngine::Registration.find_by(reference: params[:registration_reference])

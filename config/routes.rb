@@ -83,7 +83,7 @@ Rails.application.routes.draw do
   get "/registration-non-payments", to: "registration_non_payments#index", as: :registration_non_payments
 
   # Registrations marked as permit application in progress
-  get "/permit-applications", to: "permit_applications_list#index", as: :permit_applications_list
+  resources :permit_applications, only: :index, path: "permit-applications"
 
   resources :deregistrations, only: :show, param: :reference
 

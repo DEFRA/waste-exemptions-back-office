@@ -17,6 +17,120 @@ RSpec.describe "Permit applications" do
     it { expect(response.location).to include("/pages/permission") }
   end
 
+  describe "GET /permit-applications" do
+    let!(:listed_registration) do
+      create(:registration, :permit_application_in_progress,
+             operator_name: "Waste is Us",
+             permit_application_updated_at: Time.zone.local(2026, 11, 25, 10, 30))
+    end
+
+    before { registration }
+
+    it "renders the index template" do
+      get permit_applications_path
+
+      expect(response).to render_template("permit_applications/index")
+    end
+
+    it "lists only registrations marked as permit application in progress" do
+      get permit_applications_path
+
+      expect(assigns(:registrations)).to contain_exactly(listed_registration)
+    end
+
+    it "shows the permit application details" do
+      get permit_applications_path
+
+      expect(response.body).to include("Waste is Us", "EPR/AB1234CD/A001", "Assigned to PO", "25/11/2026")
+    end
+
+    it "does not show the CSV-only site columns" do
+      get permit_applications_path
+
+      expect(response.body).not_to include("Site postcode")
+    end
+
+    it "links each registration to its update page" do
+      get permit_applications_path
+
+      expect(response.body).to include(
+        edit_registration_permit_application_path(registration_reference: listed_registration.reference)
+      )
+    end
+
+    it "paginates 100 registrations to a page" do
+      get permit_applications_path
+
+      expect(assigns(:registrations).limit_value).to eq(100)
+    end
+
+    it "offers a download of the full list as CSV" do
+      get permit_applications_path
+
+      expect(response.body).to include(permit_applications_path(format: :csv))
+    end
+
+    it "shows the menu item" do
+      get root_path
+
+      expect(response.body).to include("Registrations marked as permit in progress")
+    end
+
+    context "when there are several marked registrations" do
+      let!(:later_registration) { create(:registration, :permit_application_in_progress) }
+
+      it "orders them by ascending WEX number" do
+        get permit_applications_path
+
+        expect(assigns(:registrations).to_a).to eq([listed_registration, later_registration])
+      end
+    end
+
+    context "when the user does not have permission" do
+      let(:user) { create(:user, :admin_team_user) }
+
+      before { get permit_applications_path }
+
+      it_behaves_like "not permitted"
+    end
+
+    context "when the user does not have permission and visits the dashboard" do
+      let(:user) { create(:user, :admin_team_user) }
+
+      it "hides the menu item" do
+        get root_path
+
+        expect(response.body).not_to include("Registrations marked as permit in progress")
+      end
+    end
+  end
+
+  describe "GET /permit-applications.csv" do
+    let!(:listed_registration) do
+      create(:registration, :permit_application_in_progress, operator_name: "Waste is Us")
+    end
+
+    it "responds with a CSV attachment" do
+      get permit_applications_path(format: :csv)
+
+      expect(response.header["Content-Disposition"]).to include("permit_applications_in_progress_")
+    end
+
+    it "includes the marked registrations" do
+      get permit_applications_path(format: :csv)
+
+      expect(response.body).to include("#{listed_registration.reference},Waste is Us")
+    end
+
+    context "when the user does not have permission" do
+      let(:user) { create(:user, :admin_team_user) }
+
+      before { get permit_applications_path(format: :csv) }
+
+      it_behaves_like "not permitted"
+    end
+  end
+
   describe "GET /registrations/:reference/permit-application/new" do
     context "when the registration is active and not marked" do
       before { get new_registration_permit_application_path(registration.reference) }
