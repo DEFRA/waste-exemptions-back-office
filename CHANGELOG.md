@@ -2,7 +2,33 @@
 
 ## [Unreleased](https://github.com/defra/waste-exemptions-back-office/tree/HEAD)
 
-[Full Changelog](https://github.com/defra/waste-exemptions-back-office/compare/v4.3.3...HEAD)
+[Full Changelog](https://github.com/defra/waste-exemptions-back-office/compare/v4.3.4...HEAD)
+
+**Implemented enhancements:**
+
+- \[RUBY-4616\] Rake task to update contact email address [\#2250](https://github.com/DEFRA/waste-exemptions-back-office/pull/2250) ([tobyprivett](https://github.com/tobyprivett))
+
+**Fixed bugs:**
+
+- \[RUBY-4600\] Create reform comms logs before sending the email [\#2240](https://github.com/DEFRA/waste-exemptions-back-office/pull/2240) ([jjromeo](https://github.com/jjromeo))
+- \[RUBY-4600\] Add a task to backfill reform comms communication log statuses [\#2235](https://github.com/DEFRA/waste-exemptions-back-office/pull/2235) ([jjromeo](https://github.com/jjromeo))
+
+**Merged pull requests:**
+
+- Bump addressable from 2.9.2 to 2.10.0 [\#2254](https://github.com/DEFRA/waste-exemptions-back-office/pull/2254) ([dependabot[bot]](https://github.com/apps/dependabot))
+- Bump websocket-driver from 0.8.2 to 0.9.1 [\#2253](https://github.com/DEFRA/waste-exemptions-back-office/pull/2253) ([dependabot[bot]](https://github.com/apps/dependabot))
+- Bump webmock from 3.34.0 to 3.41.0 [\#2251](https://github.com/DEFRA/waste-exemptions-back-office/pull/2251) ([dependabot[bot]](https://github.com/apps/dependabot))
+- Bump hashdiff from 1.2.2 to 1.3.0 [\#2248](https://github.com/DEFRA/waste-exemptions-back-office/pull/2248) ([dependabot[bot]](https://github.com/apps/dependabot))
+- Bump waste\_exemptions\_engine from `7c5f9c9` to `26a3acc` [\#2246](https://github.com/DEFRA/waste-exemptions-back-office/pull/2246) ([dependabot[bot]](https://github.com/apps/dependabot))
+- Bump rack from 2.2.25 to 2.2.26 [\#2245](https://github.com/DEFRA/waste-exemptions-back-office/pull/2245) ([dependabot[bot]](https://github.com/apps/dependabot))
+- Bump selenium-webdriver from 4.52.0 to 4.54.0 [\#2244](https://github.com/DEFRA/waste-exemptions-back-office/pull/2244) ([dependabot[bot]](https://github.com/apps/dependabot))
+- Ruby 4593 follow up reform comms letter [\#2241](https://github.com/DEFRA/waste-exemptions-back-office/pull/2241) ([brujeo](https://github.com/brujeo))
+- Bump cancancan from 3.7.0 to 3.7.1 [\#2237](https://github.com/DEFRA/waste-exemptions-back-office/pull/2237) ([dependabot[bot]](https://github.com/apps/dependabot))
+- Bump kramdown from 2.5.2 to 2.6.1 [\#2236](https://github.com/DEFRA/waste-exemptions-back-office/pull/2236) ([dependabot[bot]](https://github.com/apps/dependabot))
+
+## [v4.3.4](https://github.com/defra/waste-exemptions-back-office/tree/v4.3.4) (2026-11-20)
+
+[Full Changelog](https://github.com/defra/waste-exemptions-back-office/compare/v4.3.3...v4.3.4)
 
 **Implemented enhancements:**
 
@@ -16,6 +42,7 @@
 
 **Merged pull requests:**
 
+- Release/v4.3.4 [\#2233](https://github.com/DEFRA/waste-exemptions-back-office/pull/2233) ([brujeo](https://github.com/brujeo))
 - \[RUBY-4603\] Bump Ruby version to 3.4.13 [\#2232](https://github.com/DEFRA/waste-exemptions-back-office/pull/2232) ([brujeo](https://github.com/brujeo))
 - bump gem versions [\#2231](https://github.com/DEFRA/waste-exemptions-back-office/pull/2231) ([PaulDoyle-EA](https://github.com/PaulDoyle-EA))
 - Bump rspec-rails from 8.0.4 to 8.1.0 [\#2227](https://github.com/DEFRA/waste-exemptions-back-office/pull/2227) ([dependabot[bot]](https://github.com/apps/dependabot))
