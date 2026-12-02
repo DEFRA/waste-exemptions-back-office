@@ -8,20 +8,11 @@ namespace :contact_email do
     result = ChangeContactEmailService.run(old_email: old_email, new_email: new_email, dry_run: true)
 
     if result[:count].zero?
-      puts "No active registrations found with contact email: #{old_email}" unless Rails.env.test?
+      puts "No active registrations found with contact email: #{old_email}"
       next
     end
 
-    # :nocov:
-    unless Rails.env.test?
-      puts "Found #{result[:count]} active registration(s) with contact email: #{old_email}"
-      puts "Change to: #{new_email}"
-      print "Proceed? (y/N): "
-      next puts "Aborted." unless $stdin.gets.chomp.casecmp("y").zero?
-    end
-    # :nocov:
-
     result = ChangeContactEmailService.run(old_email: old_email, new_email: new_email)
-    puts "Updated #{result[:updated]} active registration(s)" unless Rails.env.test?
+    puts "Updated #{result[:updated]} registration(s) from #{old_email} to #{new_email}"
   end
 end
