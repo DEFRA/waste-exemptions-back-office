@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/DEFRA/waste-exemptions-engine
-  revision: 26a3acc81edb0dba2489e13a3b23aa5610d11dd9
+  revision: aad7eff5ecc9e23b6fbaf554cc3f7c25069ce897
   branch: main
   specs:
     waste_exemptions_engine (0.1.0)
