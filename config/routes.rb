@@ -82,6 +82,9 @@ Rails.application.routes.draw do
   # Registration non-payments
   get "/registration-non-payments", to: "registration_non_payments#index", as: :registration_non_payments
 
+  # Registrations marked as permit application in progress
+  resources :permit_applications, only: :index, path: "permit-applications"
+
   resources :deregistrations, only: :show, param: :reference
 
   get "/registrations/:id/modify_expiry_date", to: "modify_expiry_date#new", as: :modify_expiry_date_form
