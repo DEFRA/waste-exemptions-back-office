@@ -14,6 +14,7 @@ class PermitApplicationsController < ApplicationController
     respond_to do |format|
       format.html do
         @registrations = WasteExemptionsEngine::Registration.permit_application_in_progress
+                                                            .includes(:exemptions)
                                                             .order(id: :asc)
                                                             .page(params[:page])
                                                             .per(REGISTRATIONS_PER_PAGE)
