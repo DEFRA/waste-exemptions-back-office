@@ -8,8 +8,8 @@ en:
       update: "Update"
       labels:
         reference: "WEX number"
-        operator_name: "Organisation name"
-        permit_application_number: "Permit application number"
+        exemptions: "Exemptions"
+        permit_application_number: "Application number"
         permit_application_status: "Permit status"
         permit_application_updated_on: "Date of update"
         actions: "Actions"
