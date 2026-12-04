@@ -55,6 +55,11 @@ gem "paper_trail"
 # Use the waste exemptions engine for the user journey from the local repo
 gem "waste_exemptions_engine",
     git: "https://github.com/DEFRA/waste-exemptions-engine",
+    branch: "feature/RUBY-4624-wex-bo-initial-storm-padlock-integration-for-back-office-card-payments"
+
+# Padlock client used by the engine. Not published to RubyGems, so loaded from GitHub
+gem "defra_ruby_padlock",
+    git: "https://github.com/DEFRA/defra-ruby-padlock",
     branch: "main"
 
 # for handling EA Areas GeoJSON data

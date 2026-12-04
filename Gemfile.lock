@@ -1,7 +1,15 @@
 GIT
-  remote: https://github.com/DEFRA/waste-exemptions-engine
-  revision: 26a3acc81edb0dba2489e13a3b23aa5610d11dd9
+  remote: https://github.com/DEFRA/defra-ruby-padlock
+  revision: 7ce9b0960917a328c1cb426301ea6ed67c04462e
   branch: main
+  specs:
+    defra_ruby_padlock (0.1.0)
+      rest-client (~> 2.1)
+
+GIT
+  remote: https://github.com/DEFRA/waste-exemptions-engine
+  revision: f2530fb762e06812d09641316626ca5bf96f57cd
+  branch: feature/RUBY-4624-wex-bo-initial-storm-padlock-integration-for-back-office-card-payments
   specs:
     waste_exemptions_engine (0.1.0)
       aasm (~> 5.5)
@@ -13,6 +21,7 @@ GIT
       defra_ruby_email
       defra_ruby_govpay
       defra_ruby_map
+      defra_ruby_padlock
       defra_ruby_validators
       ffi-geos (~> 1.2.0)
       github_changelog_generator (~> 1.18.0)
@@ -397,7 +406,6 @@ GEM
       mime-types-data (~> 3.2025, >= 3.2025.0507)
     mime-types-data (3.2026.1103)
     mini_mime (1.1.5)
-    mini_portile2 (2.8.9)
     minitest (6.1.0)
       drb (~> 2.0)
       prism (>= 1.5, < 3)
@@ -416,9 +424,6 @@ GEM
       net-protocol
     netrc (0.11.0)
     nio4r (2.7.5)
-    nokogiri (1.19.7)
-      mini_portile2 (~> 2.8.2)
-      racc (~> 1.4)
     nokogiri (1.19.7-aarch64-linux-gnu)
       racc (~> 1.4)
     nokogiri (1.19.7-aarch64-linux-musl)
@@ -744,6 +749,7 @@ DEPENDENCIES
   defra_ruby_aws
   defra_ruby_features (~> 0.2)
   defra_ruby_mocks (>= 5.4.1)
+  defra_ruby_padlock!
   defra_ruby_style
   defra_ruby_template (~> 6.6.0)
   devise
@@ -857,6 +863,7 @@ CHECKSUMS
   defra_ruby_govpay (1.1.0) sha256=aa62ee2a2a9b875f6e0dc611fe6dbe8d2cac6e27be78c66fa7c9d917b2238db2
   defra_ruby_map (0.2.3) sha256=d27c2029220e33fd5ecf7ced3972f6bcce72dcef6d3cb7c7a16d91dbc1922e3d
   defra_ruby_mocks (5.4.2) sha256=5972cc0060de9935a5cc20155cc189dc3bf1c7d4e6bc92bd84062779ca0b761a
+  defra_ruby_padlock (0.1.0)
   defra_ruby_style (0.4.1) sha256=9d8a273a1c0deb11ce529189182d3b8141ffd6a119c5e08dbe3a10c640fc7815
   defra_ruby_template (6.6.0) sha256=5de7c2cf46a7379899af832edd1dc3f1a9762cfa9a918ebe6bf43c9f9e499515
   defra_ruby_validators (3.1.0) sha256=6c33f1fed2755fe8e109f746fa5e0e87302eb02ced1ae4da116076cf083787ef
@@ -931,7 +938,6 @@ CHECKSUMS
   mime-types (3.7.0) sha256=dcebf61c246f08e15a4de34e386ebe8233791e868564a470c3fe77c00eed5e56
   mime-types-data (3.2026.1103) sha256=cda7af94d895f1fd33e000acea800e6ed31e4c861e3d6c1a27c8b74f9e44dc64
   mini_mime (1.1.5) sha256=8681b7e2e4215f2a159f9400b5816d85e9d8c6c6b491e96a12797e798f8bccef
-  mini_portile2 (2.8.9) sha256=0cd7c7f824e010c072e33f68bc02d85a00aeb6fce05bb4819c03dfd3c140c289
   minitest (6.1.0) sha256=ff373595aa8888631e8a5463986a76b3845346ae6d7fa46e139c1633d418076e
   multi_json (1.21.2) sha256=245531eaf54bdba57aba515ff08b4503505c5e09911daa89c5a561e2f85bea8e
   net-http (0.10.0) sha256=1a2ff6e37a05724973c43f2bf7bf105f59c36a4cd0a7e9b1c021a0a566987c27
@@ -941,7 +947,6 @@ CHECKSUMS
   net-smtp (0.5.2) sha256=35103cc04d6b2d94632f9928ede07483c24b70b9c0db1f231fea43909b678f3c
   netrc (0.11.0) sha256=de1ce33da8c99ab1d97871726cba75151113f117146becbe45aa85cb3dabee3f
   nio4r (2.7.5) sha256=6c90168e48fb5f8e768419c93abb94ba2b892a1d0602cb06eef16d8b7df1dca1
-  nokogiri (1.19.7) sha256=abe94507c54cb18f872777b16bdca4aad32b1abdc4c52fe843f1c80fbdf992b8
   nokogiri (1.19.7-aarch64-linux-gnu) sha256=8f5e15d299602456406e1f03a9f3456cceb33a0722811e818d2ee2214eb4c84a
   nokogiri (1.19.7-aarch64-linux-musl) sha256=efe0c3602e6e54521bc21c681930ce5568e2d11203de17400710b2b3ca2e4cb4
   nokogiri (1.19.7-arm-linux-gnu) sha256=7fd1907125691aa89e838cc91161761c758b4e17bb32f0dd9b5515a82cc759af
