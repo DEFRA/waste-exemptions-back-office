@@ -10,6 +10,19 @@ RSpec.describe PermitApplicationPresenter do
           permit_application_updated_at: Time.zone.local(2026, 11, 25, 10, 30))
   end
 
+  describe "#exemption_codes" do
+    let(:registration) do
+      create(:registration, registration_exemptions: [
+               build(:registration_exemption, exemption: build(:exemption, code: "U16")),
+               build(:registration_exemption, exemption: build(:exemption, code: "T8"))
+             ])
+    end
+
+    it "returns the sorted exemption codes as a comma-separated list" do
+      expect(presenter.exemption_codes).to eq("T8, U16")
+    end
+  end
+
   describe "#permit_application_status_label" do
     it "returns the display label for the status" do
       expect(presenter.permit_application_status_label).to eq("Assigned to PO")
