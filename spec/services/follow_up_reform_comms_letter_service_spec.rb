@@ -4,25 +4,11 @@ require "rails_helper"
 
 RSpec.describe FollowUpReformCommsLetterService do
   describe ".run" do
-    subject(:run_service) { described_class.run(**letter_args) }
+    include_context "with a reform comms letter to send"
 
     let(:letter_args) do
       { unique_reference: "A12BC9", first_name: "Jane", last_name: "Smith",
         address_lines: ["Acme Ltd", "1", "High Street", "Bristol", "BS1 1AA"], registrations: }
-    end
-    let(:registrations) { create_list(:registration, 2) }
-
-    let(:notify_client) { instance_double(Notifications::Client) }
-    let(:notify_response) do
-      instance_double(Notifications::Client::ResponseNotification,
-                      id: "notification-id",
-                      content: { "subject" => "Waste exemptions are changing",
-                                 "body" => "Quote reference A12BC9 when you contact us" })
-    end
-
-    before do
-      allow(Notifications::Client).to receive(:new).and_return(notify_client)
-      allow(notify_client).to receive(:send_letter).and_return(notify_response)
     end
 
     it_behaves_like "a reform comms letter service"

@@ -3,10 +3,11 @@
 require "rails_helper"
 
 RSpec.describe SendFollowUpReformCommsLettersService do
-  subject(:service) { described_class.run(batch_size:, dry_run:) }
+  subject(:service) { described_class.run(batch_size:, dry_run:, output:) }
 
   let(:batch_size) { 10 }
   let(:dry_run) { false }
+  let(:output) { StringIO.new }
 
   def create_registration(first_name: "Jane", last_name: "Smith", registration_exemptions: nil, **address)
     attributes = { contact_first_name: first_name, contact_last_name: last_name, registration_exemptions: }.compact
