@@ -4,7 +4,8 @@ require "notifications/client"
 
 # Sends a reform comms letter once to each unique contact name and address across the registrations a
 # subclass selects, skipping registrations to which it was already sent. Sends at most batch_size letters
-# per run.
+# per run. A dry run lists each letter and its registrations on the output, and every run ends with the
+# totals.
 #
 # A recipient is the contact name and address of one registration. A letter goes to one
 # recipient and covers every registration whose recipient matches.
@@ -17,7 +18,7 @@ class ReformCommsLettersSender < WasteExemptionsEngine::BaseService
   # A letter's recipient and the registrations it covers
   Letter = Struct.new(:recipient, :registrations)
 
-  def run(batch_size: DEFAULT_BATCH_SIZE, dry_run: false)
+  def run(batch_size: DEFAULT_BATCH_SIZE, dry_run: false, output: $stdout)
     @dry_run = dry_run
     @result = { letters_sent: 0, registrations_covered: 0, letters: [], failed: [], unsendable: [],
                 letters_remaining: 0, rate_limited: false }
@@ -38,6 +39,8 @@ class ReformCommsLettersSender < WasteExemptionsEngine::BaseService
 
     # Rejected letters are recorded in the communication history, so later runs skip them
     @result[:letters_remaining] = letters.size - @result[:letters_sent] - letters_rejected
+    output_letters(output) if @dry_run
+    output_totals(output)
     @result
   end
 
@@ -119,6 +122,27 @@ class ReformCommsLettersSender < WasteExemptionsEngine::BaseService
 
     { first_name: recipient.first_name, last_name: recipient.last_name,
       address_lines: recipient.address_lines, registrations: letter.registrations }
+  end
+
+  def output_letters(output)
+    @result[:letters].each do |letter|
+      output.puts "#{letter[:recipient]} (#{letter[:references].size}): #{letter[:references].join(', ')}"
+    end
+  end
+
+  def output_totals(output)
+    output.puts "Letters #{@dry_run ? 'to send' : 'sent'}: #{@result[:letters_sent]}",
+                "Registrations covered: #{@result[:registrations_covered]}"
+
+    { failed: :error, unsendable: :reason }.each do |outcome, detail|
+      next if @result[outcome].empty?
+
+      output.puts "#{outcome.to_s.capitalize}: #{@result[outcome].size}"
+      @result[outcome].each { |item| output.puts "  #{item[:references].join(', ')}: #{item[detail]}" }
+    end
+
+    output.puts "Stopped early: Notify limit exceeded." if @result[:rate_limited]
+    output.puts "Letters remaining: #{@result[:letters_remaining]}"
   end
 
   def record_sent(letter)
