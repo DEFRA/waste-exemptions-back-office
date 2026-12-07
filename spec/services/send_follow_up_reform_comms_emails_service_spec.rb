@@ -98,7 +98,7 @@ RSpec.describe SendFollowUpReformCommsEmailsService do
 
       shared_email_registrations.each do |registration|
         expect(registration.reload.communication_logs.map(&:template_label))
-          .to eq([original_label, follow_up_label])
+          .to contain_exactly(original_label, follow_up_label)
       end
     end
 
