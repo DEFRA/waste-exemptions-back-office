@@ -20,7 +20,6 @@ RSpec.describe "Permit applications" do
   describe "GET /permit-applications" do
     let!(:listed_registration) do
       create(:registration, :permit_application_in_progress,
-             operator_name: "Waste is Us",
              permit_application_updated_at: Time.zone.local(2026, 11, 25, 10, 30))
     end
 
@@ -41,7 +40,19 @@ RSpec.describe "Permit applications" do
     it "shows the permit application details" do
       get permit_applications_path
 
-      expect(response.body).to include("Waste is Us", "EPR/AB1234CD/A001", "Assigned to PO", "25/11/2026")
+      expect(response.body).to include("EPR/AB1234CD/A001", "Assigned to PO", "25/11/2026")
+    end
+
+    it "shows the exemption codes" do
+      get permit_applications_path
+
+      expect(response.body).to include(*listed_registration.exemptions.map(&:code))
+    end
+
+    it "shows the column headings" do
+      get permit_applications_path
+
+      expect(response.body).to include("WEX number", "Exemptions", "Application number", "Permit status", "Date of update")
     end
 
     it "links each registration to its update page" do
