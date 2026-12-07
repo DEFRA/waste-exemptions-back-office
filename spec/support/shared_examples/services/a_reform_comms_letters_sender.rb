@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Needs service (running with batch_size and dry_run), batch_size (at least 3), dry_run, letter_service
+# Needs service (running with batch_size, dry_run and output), batch_size (at least 3), dry_run, output, letter_service
 # (with run stubbed) and create_eligible_registration(first_name: "Jane", last_name: "Smith", **address),
 # which creates a registration the letter should go to, with that contact at 1 High Street, Bristol,
 # BS1 1AA, unless the given address attributes say otherwise.
@@ -74,6 +74,12 @@ RSpec.shared_examples "a reform comms letters sender" do
     )
   end
 
+  it "outputs the letters sent, the registrations they cover and the letters remaining" do
+    service
+
+    expect(output.string).to eq("Letters sent: 3\nRegistrations covered: 4\nLetters remaining: 0\n")
+  end
+
   context "when a registration has already been sent the letter" do
     before do
       create(:registration_communication_log,
@@ -134,6 +140,13 @@ RSpec.shared_examples "a reform comms letters sender" do
         letters_remaining: 0
       )
     end
+
+    it "outputs the registrations as unsendable with Notify's message" do
+      service
+
+      expect(output.string).to include("Unsendable: 1\n  #{same_name_other_address_registration.reference}: " \
+                                       "#{error.message}\n")
+    end
   end
 
   context "when a letter fails to send for another reason" do
@@ -147,6 +160,13 @@ RSpec.shared_examples "a reform comms letters sender" do
       expect(Airbrake).to have_received(:notify)
         .with(an_instance_of(StandardError), registration: same_name_other_address_registration.reference)
     end
+
+    it "outputs the registrations as failed with the error" do
+      service
+
+      expect(output.string)
+        .to include("Failed: 1\n  #{same_name_other_address_registration.reference}: Connection reset\n")
+    end
   end
 
   context "when Notify rejects a letter for exceeding a limit" do
@@ -159,6 +179,12 @@ RSpec.shared_examples "a reform comms letters sender" do
       expect(letter_service).to have_received(:run).once
       expect(Airbrake).to have_received(:notify).with(error)
     end
+
+    it "outputs that it stopped early" do
+      service
+
+      expect(output.string).to end_with("Stopped early: Notify limit exceeded.\nLetters remaining: 3\n")
+    end
   end
 
   context "when running in dry run mode" do
@@ -167,6 +193,16 @@ RSpec.shared_examples "a reform comms letters sender" do
     it "returns the letters it would send, without sending them" do
       expect(service).to include(letters_sent: 3, registrations_covered: 4, letters_remaining: 0)
       expect(letter_service).not_to have_received(:run)
+    end
+
+    it "outputs each letter it would send with its registrations, then the totals" do
+      service
+
+      expect(output.string).to include(
+        "Jane Smith, 2, High Street, Bristol, BS1 1AA (1): #{same_name_other_address_registration.reference}\n",
+        "Tom Smith, 1, High Street, Bristol, BS1 1AA (1): #{same_address_other_name_registration.reference}\n"
+      )
+      expect(output.string).to end_with("Letters to send: 3\nRegistrations covered: 4\nLetters remaining: 0\n")
     end
   end
 

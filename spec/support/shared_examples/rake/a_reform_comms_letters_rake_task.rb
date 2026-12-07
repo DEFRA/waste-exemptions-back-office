@@ -9,24 +9,9 @@ RSpec.shared_examples "a reform comms letters rake task" do
 
   let(:default_batch_size) { sender::DEFAULT_BATCH_SIZE }
 
-  let(:result) do
-    {
-      letters_sent: 2,
-      registrations_covered: 3,
-      letters: [
-        { references: %w[WEX1 WEX2], recipient: "Jane Smith, 1 High Street, Bristol, BS1 1AA" },
-        { references: %w[WEX3], recipient: "Tom Jones, 2 Low Road, Bath, BA1 1AA" }
-      ],
-      failed: [],
-      unsendable: [],
-      letters_remaining: 5,
-      rate_limited: false
-    }
-  end
-
   before do
     $stdout = StringIO.new
-    allow(sender).to receive(:run).and_return(result)
+    allow(sender).to receive(:run)
   end
 
   after do
@@ -40,35 +25,11 @@ RSpec.shared_examples "a reform comms letters rake task" do
     expect(sender).to have_received(:run).with(batch_size: 500, dry_run: false)
   end
 
-  it "outputs the letters sent, the registrations they cover and the letters remaining" do
-    expect { run_rake_task }.to output(
-      "Letters sent: 2\nRegistrations covered: 3\nLetters remaining: 5\n"
-    ).to_stdout
-  end
-
   context "when no batch size is given" do
     it "sends the default batch size of letters" do
       rake_task.invoke("", "live-run")
 
       expect(sender).to have_received(:run).with(batch_size: default_batch_size, dry_run: false)
-    end
-  end
-
-  context "when some letters were not sent" do
-    let(:result) do
-      super().merge(failed: [{ references: %w[WEX4], error: "Connection reset" }],
-                    unsendable: [{ references: %w[WEX5 WEX6], reason: "no contact address postcode" }],
-                    rate_limited: true)
-    end
-
-    it "outputs them with their references and reasons, and that the batch stopped early" do
-      expect { run_rake_task }.to output(
-        "Letters sent: 2\nRegistrations covered: 3\n" \
-        "Failed: 1\n  WEX4: Connection reset\n" \
-        "Unsendable: 1\n  WEX5, WEX6: no contact address postcode\n" \
-        "Stopped early: Notify limit exceeded.\n" \
-        "Letters remaining: 5\n"
-      ).to_stdout
     end
   end
 
@@ -81,13 +42,8 @@ RSpec.shared_examples "a reform comms letters rake task" do
       expect(sender).to have_received(:run).with(batch_size: default_batch_size, dry_run: true)
     end
 
-    it "outputs each letter it would send and the totals" do
-      expect { run_rake_task }.to output(
-        "[DRY RUN] No letters will be sent\n" \
-        "Jane Smith, 1 High Street, Bristol, BS1 1AA (2): WEX1, WEX2\n" \
-        "Tom Jones, 2 Low Road, Bath, BA1 1AA (1): WEX3\n" \
-        "Letters to send: 2\nRegistrations covered: 3\nLetters remaining: 5\n"
-      ).to_stdout
+    it "outputs that no letters will be sent" do
+      expect { run_rake_task }.to output("[DRY RUN] No letters will be sent\n").to_stdout
     end
   end
 end

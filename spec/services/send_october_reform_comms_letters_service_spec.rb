@@ -3,10 +3,11 @@
 require "rails_helper"
 
 RSpec.describe SendOctoberReformCommsLettersService do
-  subject(:service) { described_class.run(batch_size:, dry_run:) }
+  subject(:service) { described_class.run(batch_size:, dry_run:, output:) }
 
   let(:batch_size) { 10 }
   let(:dry_run) { false }
+  let(:output) { StringIO.new }
 
   def create_registration(first_name: "Jane", last_name: "Smith", contact_email: nil, **address)
     registration = create(:registration, contact_first_name: first_name, contact_last_name: last_name,
@@ -51,7 +52,7 @@ RSpec.describe SendOctoberReformCommsLettersService do
     end
 
     context "when no batch size is given" do
-      subject(:service) { described_class.run(dry_run:) }
+      subject(:service) { described_class.run(dry_run:, output:) }
 
       before do
         stub_const("ReformCommsLettersSender::DEFAULT_BATCH_SIZE", 1)

@@ -1,9 +1,22 @@
 # frozen_string_literal: true
 
-# Needs registrations, letter_args (the arguments to run, sending to Jane Smith at Acme Ltd, 1, High Street,
-# Bristol, BS1 1AA for the registrations), run_service, and notify_client returned by Notifications::Client.new
-# with send_letter stubbed to return notify_response.
+# Needs the "with a reform comms letter to send" context.
 RSpec.shared_examples "a reform comms letter service" do
+
+  it "sends the letter to the contact, with their name as the first address line" do
+    run_service
+
+    expect(notify_client).to have_received(:send_letter).with(
+      hash_including(
+        template_id: described_class::TEMPLATE_ID,
+        personalisation: hash_including(
+          first_name: "Jane", last_name: "Smith", "address_line_1" => "Jane Smith", "address_line_2" => "Acme Ltd",
+          "address_line_3" => "1", "address_line_4" => "High Street", "address_line_5" => "Bristol",
+          "address_line_6" => "BS1 1AA"
+        )
+      )
+    )
+  end
 
   it "returns the Notify response" do
     expect(run_service).to eq(notify_response)
@@ -18,8 +31,9 @@ RSpec.shared_examples "a reform comms letter service" do
         template_id: described_class::TEMPLATE_ID,
         template_label: described_class::TEMPLATE_LABEL,
         sent_to: "Jane Smith, Acme Ltd, 1, High Street, Bristol, BS1 1AA",
-        notification_id: notify_response.id,
-        body: notify_response.content["body"]
+        notification_id: "notification-id",
+        subject: "Letter subject",
+        body: "Letter body"
       )
     end
   end
