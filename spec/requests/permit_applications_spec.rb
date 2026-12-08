@@ -220,6 +220,7 @@ RSpec.describe "Permit applications" do
       before { post registration_permit_application_path(registration.reference), params: valid_params }
 
       it_behaves_like "not permitted"
+
       it { expect(registration.reload.permit_application_in_progress?).to be(false) }
     end
   end
@@ -281,6 +282,7 @@ RSpec.describe "Permit applications" do
       before { delete registration_permit_application_path(marked_registration.reference) }
 
       it_behaves_like "not permitted"
+
       it { expect(marked_registration.reload.permit_application_in_progress?).to be(true) }
     end
   end
