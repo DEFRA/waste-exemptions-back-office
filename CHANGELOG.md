@@ -2,7 +2,22 @@
 
 ## [Unreleased](https://github.com/defra/waste-exemptions-back-office/tree/HEAD)
 
-[Full Changelog](https://github.com/defra/waste-exemptions-back-office/compare/v4.3.4...HEAD)
+[Full Changelog](https://github.com/defra/waste-exemptions-back-office/compare/v4.3.5...HEAD)
+
+**Implemented enhancements:**
+
+- \[RUBY-4573\] Replace operator name column with exemption codes [\#2261](https://github.com/DEFRA/waste-exemptions-back-office/pull/2261) ([brujeo](https://github.com/brujeo))
+- \[RUBY-4594\] Send the SI made letter [\#2258](https://github.com/DEFRA/waste-exemptions-back-office/pull/2258) ([jjromeo](https://github.com/jjromeo))
+- \[RUBY-4592\] Send the SI made email [\#2255](https://github.com/DEFRA/waste-exemptions-back-office/pull/2255) ([jjromeo](https://github.com/jjromeo))
+- Feature/ruby 4573 permit application list [\#2249](https://github.com/DEFRA/waste-exemptions-back-office/pull/2249) ([brujeo](https://github.com/brujeo))
+
+**Merged pull requests:**
+
+- Bump waste\_exemptions\_engine from `26a3acc` to `7a222cc` [\#2264](https://github.com/DEFRA/waste-exemptions-back-office/pull/2264) ([dependabot[bot]](https://github.com/apps/dependabot))
+
+## [v4.3.5](https://github.com/defra/waste-exemptions-back-office/tree/v4.3.5) (2026-12-02)
+
+[Full Changelog](https://github.com/defra/waste-exemptions-back-office/compare/v4.3.4...v4.3.5)
 
 **Implemented enhancements:**
 
@@ -15,6 +30,7 @@
 
 **Merged pull requests:**
 
+- Update CHANGELOG.md for v4.3.5 [\#2256](https://github.com/DEFRA/waste-exemptions-back-office/pull/2256) ([brujeo](https://github.com/brujeo))
 - Bump addressable from 2.9.2 to 2.10.0 [\#2254](https://github.com/DEFRA/waste-exemptions-back-office/pull/2254) ([dependabot[bot]](https://github.com/apps/dependabot))
 - Bump websocket-driver from 0.8.2 to 0.9.1 [\#2253](https://github.com/DEFRA/waste-exemptions-back-office/pull/2253) ([dependabot[bot]](https://github.com/apps/dependabot))
 - Bump webmock from 3.34.0 to 3.41.0 [\#2251](https://github.com/DEFRA/waste-exemptions-back-office/pull/2251) ([dependabot[bot]](https://github.com/apps/dependabot))
