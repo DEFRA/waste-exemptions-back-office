@@ -21,13 +21,13 @@
       <table class="govuk-table">
         <tbody class="govuk-table__body">
           <tr class="govuk-table__row">
-            <td class="govuk-table__cell govuk-!-font-weight-bold"><%= t(".total_amount_paid") %></td>
+            <th scope="row" class="govuk-table__header"><%= t(".total_amount_paid") %></th>
             <td class="govuk-table__cell govuk-!-text-align-right no-wrap" id="total-amount-paid">
               <%= display_pence_as_pounds_sterling_and_pence(pence: @payment.payment_amount) %>
             </td>
           </tr>
           <tr class="govuk-table__row">
-            <td class="govuk-table__cell govuk-!-font-weight-bold"><%= t(".refund_amount") %></td>
+            <th scope="row" class="govuk-table__header"><%= t(".refund_amount") %></th>
             <td class="govuk-table__cell govuk-!-text-align-right no-wrap" id="refund-amount">
               <%= display_pence_as_pounds_sterling_and_pence(pence: @payment.available_refund_amount) %>
             </td>
