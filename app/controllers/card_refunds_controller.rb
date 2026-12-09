@@ -44,7 +44,6 @@ class CardRefundsController < ApplicationController
     @resource.account.payments.card_refundable
   end
 
-  # Only this registration's own payments can be refunded, whichever id is posted.
   def refundable_payment(payment_id)
     refundable_payments.find { |payment| payment.id == payment_id.to_i }
   end

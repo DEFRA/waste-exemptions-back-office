@@ -4,8 +4,6 @@ load WasteExemptionsEngine::Engine.root.join("app", "models", "waste_exemptions_
 
 module WasteExemptionsEngine
   class Payment < ApplicationRecord
-    # Statuses a refund can be in once it has been requested from Govpay but before the
-    # refund webhook confirms the outcome.
     PENDING_REFUND_STATUSES = [PAYMENT_STATUS_SUBMITTED].freeze
 
     scope :not_cancelled, -> { where.not(payment_status: PAYMENT_STATUS_CANCELLED) }
@@ -57,7 +55,6 @@ module WasteExemptionsEngine
       available_refund_amount.positive?
     end
 
-    # A card payment taken through Govpay is refunded through Govpay, not recorded by hand.
     def refundable_through_govpay?
       govpay_payment? && govpay_id.present?
     end
