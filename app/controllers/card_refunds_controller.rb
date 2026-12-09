@@ -8,7 +8,7 @@ class CardRefundsController < ApplicationController
   end
 
   def new
-    @payment = refundable_payments.find { |payment| payment.id == params[:payment_id].to_i }
+    @payment = refundable_payment(params[:payment_id])
     return redirect_to_payment_details if @payment.blank?
 
     @card_refund_form = CardRefundForm.new(user: current_user,
@@ -17,14 +17,14 @@ class CardRefundsController < ApplicationController
   end
 
   def create
+    @payment = refundable_payment(card_refund_params[:payment_id])
+    return redirect_to_payment_details if @payment.blank?
+
     @card_refund_form = CardRefundForm.new(user: current_user)
 
     if @card_refund_form.submit(card_refund_params)
       return redirect_to_payment_details(success: I18n.t("card_refunds.create.success"))
     end
-
-    @payment = @card_refund_form.payment
-    return redirect_to_payment_details if @payment.blank?
 
     render :new
   end
@@ -42,6 +42,11 @@ class CardRefundsController < ApplicationController
 
   def refundable_payments
     @resource.account.payments.card_refundable
+  end
+
+  # Only this registration's own payments can be refunded, whichever id is posted.
+  def refundable_payment(payment_id)
+    refundable_payments.find { |payment| payment.id == payment_id.to_i }
   end
 
   # A refund usually follows a charge adjustment, so suggest the reason given for the most

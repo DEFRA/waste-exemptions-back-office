@@ -688,6 +688,18 @@ RSpec.describe ActionLinksHelper do
 
       it { expect(helper.can_display_refund_link?(registration)).to be true }
     end
+
+    context "with only a card payment" do
+      let(:registration) { create(:registration, account: build(:account)) }
+
+      before do
+        registration.account.payments << build(:payment, :success,
+                                               payment_type: WasteExemptionsEngine::Payment::PAYMENT_TYPE_GOVPAY,
+                                               govpay_id: "govpay-payment-id")
+      end
+
+      it { expect(helper.can_display_refund_link?(registration)).to be false }
+    end
   end
 
   describe "#can_display_card_refund_link?" do

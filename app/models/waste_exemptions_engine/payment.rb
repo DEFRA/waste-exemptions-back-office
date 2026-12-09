@@ -21,14 +21,13 @@ module WasteExemptionsEngine
     scope :refundable, lambda {
       where(payment_type: REFUNDABLE_PAYMENT_TYPES)
         .success
+        .reject(&:refundable_through_govpay?)
         .select { |payment| payment.available_refund_amount.positive? }
     }
-    # Card payments which can be refunded through Govpay rather than recorded manually.
     scope :card_refundable, lambda {
       where(payment_type: PAYMENT_TYPE_GOVPAY)
-        .where.not(govpay_id: [nil, ""])
         .success
-        .select { |payment| payment.available_refund_amount.positive? }
+        .select { |payment| payment.refundable_through_govpay? && payment.available_refund_amount.positive? }
     }
     scope :successful_payments, -> { excluding_refunds_and_reversals.success.order(date_time: :desc) }
     scope :reverseable, lambda {
@@ -56,6 +55,11 @@ module WasteExemptionsEngine
 
     def available_for_refund?
       available_refund_amount.positive?
+    end
+
+    # A card payment taken through Govpay is refunded through Govpay, not recorded by hand.
+    def refundable_through_govpay?
+      govpay_payment? && govpay_id.present?
     end
 
     private

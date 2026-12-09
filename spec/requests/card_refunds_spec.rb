@@ -127,6 +127,30 @@ RSpec.describe "Card Refunds" do
       end
     end
 
+    context "when the payment belongs to another registration" do
+      let(:other_payment) do
+        create(:payment, :success,
+               payment_type: WasteExemptionsEngine::Payment::PAYMENT_TYPE_GOVPAY,
+               payment_amount: 3_000,
+               govpay_id: "another-govpay-payment-id")
+      end
+      let(:params) { { card_refund_form: { payment_id: other_payment.id, comments: "T8 withdrawn" } } }
+
+      before do
+        create(:registration).account.payments << other_payment
+        allow(GovpayRefundService).to receive(:run).and_return(build(:payment))
+      end
+
+      it "does not refund it" do
+        post registration_card_refunds_path(registration_reference: registration.reference), params: params
+
+        expect(response).to redirect_to(
+          registration_payment_details_path(registration_reference: registration.reference)
+        )
+        expect(GovpayRefundService).not_to have_received(:run)
+      end
+    end
+
     context "when no reason is given" do
       let(:params) { { card_refund_form: { payment_id: payment.id, comments: "" } } }
 

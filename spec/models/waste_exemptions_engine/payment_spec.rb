@@ -261,6 +261,15 @@ module WasteExemptionsEngine
           expect(result).to include(bank_transfer, govpay)
           expect(result).not_to include(refund, fully_refunded_payment, reversed_payment)
         end
+
+        it "excludes card payments which can be refunded through Govpay" do
+          card_payment = create(:payment, :success,
+                                payment_amount: 100,
+                                payment_type: Payment::PAYMENT_TYPE_GOVPAY,
+                                govpay_id: "govpay-payment-id")
+
+          expect(described_class.refundable).not_to include(card_payment)
+        end
       end
 
       describe ".card_refundable" do
