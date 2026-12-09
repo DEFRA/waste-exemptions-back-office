@@ -4,17 +4,15 @@ load WasteExemptionsEngine::Engine.root.join("app", "models", "waste_exemptions_
 
 module WasteExemptionsEngine
   class Payment < ApplicationRecord
-    PENDING_REFUND_STATUSES = [PAYMENT_STATUS_SUBMITTED].freeze
-
     scope :not_cancelled, -> { where.not(payment_status: PAYMENT_STATUS_CANCELLED) }
     scope :refunds_and_reversals, lambda {
       where(payment_type: [PAYMENT_TYPE_REFUND, PAYMENT_TYPE_REVERSAL])
-        .where(payment_status: [PAYMENT_STATUS_SUCCESS] + PENDING_REFUND_STATUSES)
+        .where(payment_status: [PAYMENT_STATUS_SUCCESS, PAYMENT_STATUS_SUBMITTED])
         .order(date_time: :desc)
     }
     scope :excluding_refunds_and_reversals, -> { where.not(payment_type: [PAYMENT_TYPE_REFUND, PAYMENT_TYPE_REVERSAL]) }
     scope :pending_refunds, lambda {
-      where(payment_type: PAYMENT_TYPE_REFUND, payment_status: PENDING_REFUND_STATUSES)
+      where(payment_type: PAYMENT_TYPE_REFUND, payment_status: PAYMENT_STATUS_SUBMITTED)
     }
     scope :refundable, lambda {
       where(payment_type: REFUNDABLE_PAYMENT_TYPES)
