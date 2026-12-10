@@ -161,6 +161,17 @@ RSpec.describe "Card Refunds" do
       end
     end
 
+    context "when Govpay rejects the refund" do
+      before { allow(GovpayRefundService).to receive(:run).and_return(nil) }
+
+      it "tells the user the refund was not made" do
+        post registration_card_refunds_path(registration_reference: registration.reference), params: params
+
+        expect(response).to render_template(:new)
+        expect(response.body).to include("The refund was not made")
+      end
+    end
+
     context "when the user does not have permission" do
       let(:user) { create(:user, :finance_user) }
 

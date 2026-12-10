@@ -16,12 +16,16 @@ class CardRefundForm
 
     return false unless valid?
 
-    GovpayRefundService.run(
+    refund = GovpayRefundService.run(
       payment: payment,
       amount_in_pence: refund_amount,
       reason: comments,
       user: user
-    ).present?
+    )
+    return true if refund.present?
+
+    errors.add(:base, :refund_not_made)
+    false
   end
 
   def payment

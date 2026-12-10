@@ -24,6 +24,8 @@ en:
       models:
         card_refund_form:
           attributes:
+            base:
+              refund_not_made: The refund was not made. Try again, or check the payment in Govpay.
             comments:
               blank: Enter a reason for the refund
               too_long: The reason must be 500 characters or fewer

@@ -40,6 +40,12 @@ RSpec.describe CardRefundForm do
       it "returns false" do
         expect(form.submit(params)).to be false
       end
+
+      it "adds an error" do
+        form.submit(params)
+
+        expect(form.errors[:base]).to be_present
+      end
     end
 
     context "when no reason is given" do
