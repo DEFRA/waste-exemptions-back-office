@@ -34,8 +34,12 @@ module WasteExemptionsEngine
         .order(date_time: :desc)
     }
 
+    # An unsuccessful refund took no money, so it must not count towards what has been refunded.
     def total_refunded_amount
-      Payment.where(associated_payment_id: id, payment_type: PAYMENT_TYPE_REFUND).sum(:payment_amount).abs
+      Payment.where(associated_payment_id: id,
+                    payment_type: PAYMENT_TYPE_REFUND,
+                    payment_status: [PAYMENT_STATUS_SUCCESS, PAYMENT_STATUS_SUBMITTED])
+             .sum(:payment_amount).abs
     end
 
     def total_reversed_amount
