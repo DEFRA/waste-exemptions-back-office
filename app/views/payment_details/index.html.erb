@@ -106,6 +106,7 @@
           <th class="govuk-table__header"><%= t(".details_section.refunds.headers.date") %></th>
           <th class="govuk-table__header"><%= t(".details_section.refunds.headers.reference") %></th>
           <th class="govuk-table__header"><%= t(".details_section.refunds.headers.comments") %></th>
+          <th class="govuk-table__header"><%= t(".details_section.refunds.headers.status") %></th>
           <th class="govuk-table__header govuk-!-text-align-right"><%= t(".details_section.refunds.headers.amount") %></th>
         </tr>
       </thead>
@@ -115,6 +116,7 @@
             <td class="govuk-table__cell"><%= format_date(payment.created_at) %></td>
             <td class="govuk-table__cell"><%= payment.reference %></td>
             <td class="govuk-table__cell"><%= payment.comments %></td>
+            <td class="govuk-table__cell"><%= payment.payment_status %></td>
             <td class="govuk-table__cell govuk-!-text-align-right no-wrap">
               <%= payment.payment_amount %>
             </td>
@@ -180,6 +182,13 @@
       <p class="govuk-body">
       <%= link_to t(".actions_section.links.charge_adjustment"),
         new_registration_adjustment_type_path(registration_reference: @resource.reference) %>
+      </p>
+    <% end %>
+
+    <% if can?(:refund_card_payment, @resource) && can_display_card_refund_link?(@resource) %>
+      <p class="govuk-body">
+      <%= link_to t(".actions_section.links.refund_card_payment"),
+        registration_card_refunds_path(registration_reference: @resource.reference) %>
       </p>
     <% end %>
   </div>

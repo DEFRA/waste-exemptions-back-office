@@ -15,18 +15,25 @@ module WasteExemptionsEngine
 
       context "when there are refunds for the payment" do
         before do
-          create(:payment,
-                 payment_type: Payment::PAYMENT_TYPE_REFUND,
-                 payment_amount: -30,
-                 associated_payment_id: payment.id)
-          create(:payment,
-                 payment_type: Payment::PAYMENT_TYPE_REFUND,
-                 payment_amount: -20,
-                 associated_payment_id: payment.id)
+          create(:payment, :refund, payment_amount: -30, associated_payment_id: payment.id)
+          create(:payment, :refund, payment_amount: -20, associated_payment_id: payment.id)
         end
 
         it "returns the sum of all refund amounts" do
           expect(payment.total_refunded_amount).to eq(50)
+        end
+      end
+
+      context "when a refund was unsuccessful" do
+        before do
+          create(:payment, :refund,
+                 payment_status: Payment::PAYMENT_STATUS_ERROR,
+                 payment_amount: -30,
+                 associated_payment_id: payment.id)
+        end
+
+        it "does not count it" do
+          expect(payment.total_refunded_amount).to eq(0)
         end
       end
     end
@@ -94,8 +101,7 @@ module WasteExemptionsEngine
 
         context "when there are previous refunds" do
           before do
-            create(:payment,
-                   payment_type: Payment::PAYMENT_TYPE_REFUND,
+            create(:payment, :refund,
                    payment_amount: -30,
                    associated_payment_id: original_payment.id)
           end
@@ -122,8 +128,7 @@ module WasteExemptionsEngine
 
           context "when the payment has been fully refunded" do
             before do
-              create(:payment,
-                     payment_type: Payment::PAYMENT_TYPE_REFUND,
+              create(:payment, :refund,
                      payment_amount: -70,
                      associated_payment_id: original_payment.id)
             end
@@ -177,8 +182,7 @@ module WasteExemptionsEngine
 
         context "when there is no available refund amount" do
           before do
-            create(:payment,
-                   payment_type: Payment::PAYMENT_TYPE_REFUND,
+            create(:payment, :refund,
                    payment_amount: -100,
                    associated_payment_id: original_payment.id)
           end
@@ -214,6 +218,14 @@ module WasteExemptionsEngine
 
           expect(result).to include(refund, reversal)
           expect(result).not_to include(regular_payment)
+        end
+
+        it "includes refunds which are still awaiting confirmation from Govpay" do
+          submitted_refund = create(:payment,
+                                    payment_type: Payment::PAYMENT_TYPE_REFUND,
+                                    payment_status: Payment::PAYMENT_STATUS_SUBMITTED)
+
+          expect(described_class.refunds_and_reversals).to include(submitted_refund)
         end
       end
 
@@ -252,6 +264,66 @@ module WasteExemptionsEngine
 
           expect(result).to include(bank_transfer, govpay)
           expect(result).not_to include(refund, fully_refunded_payment, reversed_payment)
+        end
+
+        it "excludes card payments which can be refunded through Govpay" do
+          card_payment = create(:payment, :success,
+                                payment_amount: 100,
+                                payment_type: Payment::PAYMENT_TYPE_GOVPAY,
+                                govpay_id: "govpay-payment-id")
+
+          expect(described_class.refundable).not_to include(card_payment)
+        end
+      end
+
+      describe ".card_refundable" do
+        let(:account) { create(:account) }
+        let!(:card_payment) do
+          create(:payment, :success,
+                 account: account,
+                 payment_amount: 100,
+                 payment_type: Payment::PAYMENT_TYPE_GOVPAY,
+                 govpay_id: "govpay-payment-id")
+        end
+
+        it "includes successful card payments with an amount available to refund" do
+          expect(described_class.card_refundable).to include(card_payment)
+        end
+
+        it "excludes payments which were not made by card" do
+          bank_transfer = create(:payment, :bank_transfer, payment_amount: 100)
+
+          expect(described_class.card_refundable).not_to include(bank_transfer)
+        end
+
+        it "excludes card payments which have no Govpay id" do
+          legacy_card_payment = create(:payment, :success,
+                                       payment_amount: 100,
+                                       payment_type: Payment::PAYMENT_TYPE_GOVPAY,
+                                       govpay_id: nil)
+
+          expect(described_class.card_refundable).not_to include(legacy_card_payment)
+        end
+
+        it "includes card payments whose refund was unsuccessful" do
+          create(:payment, :refund,
+                 account: account,
+                 associated_payment: card_payment,
+                 payment_amount: -100,
+                 payment_status: Payment::PAYMENT_STATUS_ERROR)
+
+          expect(described_class.card_refundable).to include(card_payment)
+        end
+
+        it "excludes card payments with a refund already in progress" do
+          create(:payment,
+                 account: account,
+                 associated_payment: card_payment,
+                 payment_amount: -100,
+                 payment_type: Payment::PAYMENT_TYPE_REFUND,
+                 payment_status: Payment::PAYMENT_STATUS_SUBMITTED)
+
+          expect(described_class.card_refundable).not_to include(card_payment)
         end
       end
 

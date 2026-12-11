@@ -37,6 +37,7 @@ RSpec.describe Ability do
 
     it_behaves_like "cannot manage charges and bands"
     it_behaves_like "cannot refund payments"
+    it_behaves_like "cannot refund card payments"
     it_behaves_like "can mark legacy bulk or linear"
     it_behaves_like "cannot manage permit application"
 
@@ -55,6 +56,7 @@ RSpec.describe Ability do
     it_behaves_like "cannot add payments"
     it_behaves_like "cannot reverse payments"
     it_behaves_like "cannot refund payments"
+    it_behaves_like "cannot refund card payments"
     it_behaves_like "cannot write-off payments"
     it_behaves_like "cannot deregister registrations"
     it_behaves_like "cannot restore registrations"
@@ -83,6 +85,7 @@ RSpec.describe Ability do
     it_behaves_like "cannot add payments"
     it_behaves_like "cannot reverse payments"
     it_behaves_like "cannot refund payments"
+    it_behaves_like "cannot refund card payments"
     it_behaves_like "cannot write-off payments"
     it_behaves_like "cannot deregister registrations"
     it_behaves_like "cannot restore registrations"
@@ -105,6 +108,7 @@ RSpec.describe Ability do
     it_behaves_like "can add payments"
     it_behaves_like "can reverse payments"
     it_behaves_like "can refund payments"
+    it_behaves_like "cannot refund card payments"
     it_behaves_like "can write-off payments"
     it_behaves_like "can deregister registrations"
     it_behaves_like "can restore registrations"
@@ -142,6 +146,7 @@ RSpec.describe Ability do
     it_behaves_like "cannot add payments"
     it_behaves_like "cannot reverse payments"
     it_behaves_like "cannot refund payments"
+    it_behaves_like "cannot refund card payments"
     it_behaves_like "cannot write-off payments"
   end
 
@@ -154,6 +159,7 @@ RSpec.describe Ability do
     it_behaves_like "can add payments"
     it_behaves_like "can reverse payments"
     it_behaves_like "can refund payments"
+    it_behaves_like "can refund card payments"
     it_behaves_like "can write-off payments"
     it_behaves_like "can deregister registrations"
     it_behaves_like "can restore registrations"
@@ -189,6 +195,7 @@ RSpec.describe Ability do
     it_behaves_like "cannot add payments"
     it_behaves_like "cannot reverse payments"
     it_behaves_like "cannot refund payments"
+    it_behaves_like "cannot refund card payments"
     it_behaves_like "cannot write-off payments"
     it_behaves_like "cannot deregister registrations"
     it_behaves_like "can restore registrations"
@@ -203,6 +210,7 @@ RSpec.describe Ability do
     it_behaves_like "can add payments"
     it_behaves_like "can reverse payments"
     it_behaves_like "can refund payments"
+    it_behaves_like "cannot refund card payments"
     it_behaves_like "can write-off payments"
 
     it_behaves_like "cannot manage users"
