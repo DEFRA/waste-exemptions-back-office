@@ -12,7 +12,7 @@ class GovpayRefundService < WasteExemptionsEngine::BaseService
     @reason = reason
     @user = user
 
-    record_refund(request_refund)
+    record_refund(request_refund(amount_available_at_govpay))
   rescue StandardError => e
     Rails.logger.error "#{e.class} error refunding card payment #{payment&.id}: #{e.message}"
     Airbrake.notify(e, message: "Error refunding card payment", payment_id: payment&.id)
@@ -23,12 +23,12 @@ class GovpayRefundService < WasteExemptionsEngine::BaseService
 
   attr_reader :payment, :amount, :reason, :user
 
-  def request_refund
+  def request_refund(refund_amount_available)
     response = govpay_api.send_request(
       method: :post,
       path: "/payments/#{payment.govpay_id}/refunds",
       is_moto: payment.moto_payment,
-      params: { amount: amount, refund_amount_available: amount_available_at_govpay }
+      params: { amount: amount, refund_amount_available: refund_amount_available }
     )
 
     JSON.parse(response&.body.to_s)
@@ -37,13 +37,31 @@ class GovpayRefundService < WasteExemptionsEngine::BaseService
   # Govpay rejects a refund request unless the amount we believe is available matches its own
   # view of the payment, so take the value from Govpay rather than calculating it ourselves.
   def amount_available_at_govpay
+    find_payment_at_govpay.dig("refund_summary", "amount_available")
+  end
+
+  # A payment belongs to one of our two Govpay accounts and the moto flag decides which one we
+  # ask. We only started recording that flag in December 2026, so earlier back office payments
+  # all look like front office ones. Try the other account before giving up, and keep what we
+  # find so the refund request itself goes to the right place.
+  def find_payment_at_govpay
+    fetch_payment(payment.moto_payment)
+  rescue DefraRubyGovpay::GovpayApiError
+    other_account = !payment.moto_payment
+    govpay_payment = fetch_payment(other_account)
+    payment.update!(moto_payment: other_account)
+
+    govpay_payment
+  end
+
+  def fetch_payment(is_moto)
     response = govpay_api.send_request(
       method: :get,
       path: "/payments/#{payment.govpay_id}",
-      is_moto: payment.moto_payment
+      is_moto: is_moto
     )
 
-    JSON.parse(response&.body.to_s).dig("refund_summary", "amount_available")
+    JSON.parse(response&.body.to_s)
   end
 
   def govpay_api
