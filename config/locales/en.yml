@@ -43,6 +43,15 @@ en:
         bank_transfer: BACS
         missing_card_payment: Missing card payment
         other_payment: Other
+      payment_status:
+        created: Created
+        started: Started
+        submitted: Submitted
+        capturable: Capturable
+        success: Success
+        failed: Failed
+        cancelled: Cancelled
+        error: Error
     charge_adjustments:
       adjustment_type:
         increase: Charge increase

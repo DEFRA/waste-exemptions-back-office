@@ -11,6 +11,11 @@ class PaymentPresenter < BasePresenter
     end
   end
 
+  def payment_status
+    status = super
+    I18n.t("shared.payment.payment_status.#{status}", default: status.to_s.humanize)
+  end
+
   def payment_amount
     display_pence_as_pounds_sterling_and_pence(pence: super)
   end
