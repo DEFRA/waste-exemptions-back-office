@@ -52,3 +52,30 @@
 .charge-breakdown__breakdown-cell {
   padding-right: govuk-spacing(2);
 }
+
+// Animated ellipsis with a fixed width
+.waiting-dots {
+  display: inline-block;
+  animation: waiting-dots 1.5s step-end infinite;
+}
+
+@keyframes waiting-dots {
+  0% {
+    clip-path: inset(0 66.67% 0 0);
+  }
+
+  33.33% {
+    clip-path: inset(0 33.33% 0 0);
+  }
+
+  66.67%,
+  100% {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waiting-dots {
+    animation: none;
+  }
+}
