@@ -99,8 +99,7 @@ RSpec.describe RecordRefundForm do
 
       context "when there are previous refunds" do
         before do
-          create(:payment,
-                 payment_type: WasteExemptionsEngine::Payment::PAYMENT_TYPE_REFUND,
+          create(:payment, :refund,
                  payment_amount: -1000,
                  associated_payment_id: payment.id)
         end

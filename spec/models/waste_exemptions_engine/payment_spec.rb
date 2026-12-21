@@ -4,29 +4,36 @@ require "rails_helper"
 
 module WasteExemptionsEngine
   RSpec.describe Payment do
-    describe "#total_refunded_amount" do
+    describe "#total_refunded_or_pending" do
       let(:payment) { create(:payment, :success, payment_amount: 100, payment_type: Payment::PAYMENT_TYPE_BANK_TRANSFER) }
 
       context "when there are no refunds for the payment" do
         it "returns 0" do
-          expect(payment.total_refunded_amount).to eq(0)
+          expect(payment.total_refunded_or_pending).to eq(0)
         end
       end
 
       context "when there are refunds for the payment" do
         before do
-          create(:payment,
-                 payment_type: Payment::PAYMENT_TYPE_REFUND,
-                 payment_amount: -30,
-                 associated_payment_id: payment.id)
-          create(:payment,
-                 payment_type: Payment::PAYMENT_TYPE_REFUND,
-                 payment_amount: -20,
-                 associated_payment_id: payment.id)
+          create(:payment, :refund, payment_amount: -30, associated_payment_id: payment.id)
+          create(:payment, :refund, payment_amount: -20, associated_payment_id: payment.id)
         end
 
         it "returns the sum of all refund amounts" do
-          expect(payment.total_refunded_amount).to eq(50)
+          expect(payment.total_refunded_or_pending).to eq(50)
+        end
+      end
+
+      context "when a refund was unsuccessful" do
+        before do
+          create(:payment, :refund,
+                 payment_status: Payment::PAYMENT_STATUS_ERROR,
+                 payment_amount: -30,
+                 associated_payment_id: payment.id)
+        end
+
+        it "does not count it" do
+          expect(payment.total_refunded_or_pending).to eq(0)
         end
       end
     end
@@ -94,8 +101,7 @@ module WasteExemptionsEngine
 
         context "when there are previous refunds" do
           before do
-            create(:payment,
-                   payment_type: Payment::PAYMENT_TYPE_REFUND,
+            create(:payment, :refund,
                    payment_amount: -30,
                    associated_payment_id: original_payment.id)
           end
@@ -122,8 +128,7 @@ module WasteExemptionsEngine
 
           context "when the payment has been fully refunded" do
             before do
-              create(:payment,
-                     payment_type: Payment::PAYMENT_TYPE_REFUND,
+              create(:payment, :refund,
                      payment_amount: -70,
                      associated_payment_id: original_payment.id)
             end
@@ -177,8 +182,7 @@ module WasteExemptionsEngine
 
         context "when there is no available refund amount" do
           before do
-            create(:payment,
-                   payment_type: Payment::PAYMENT_TYPE_REFUND,
+            create(:payment, :refund,
                    payment_amount: -100,
                    associated_payment_id: original_payment.id)
           end

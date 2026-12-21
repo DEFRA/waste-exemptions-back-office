@@ -23,8 +23,12 @@ module WasteExemptionsEngine
         .order(date_time: :desc)
     }
 
-    def total_refunded_amount
-      Payment.where(associated_payment_id: id, payment_type: PAYMENT_TYPE_REFUND).sum(:payment_amount).abs
+    # An unsuccessful refund took no money, so it must not count towards what has been refunded.
+    def total_refunded_or_pending
+      Payment.where(associated_payment_id: id,
+                    payment_type: PAYMENT_TYPE_REFUND,
+                    payment_status: [PAYMENT_STATUS_SUCCESS, PAYMENT_STATUS_SUBMITTED])
+             .sum(:payment_amount).abs
     end
 
     def total_reversed_amount
@@ -34,7 +38,7 @@ module WasteExemptionsEngine
     def available_refund_amount
       return 0 unless REFUNDABLE_PAYMENT_TYPES.include?(payment_type)
 
-      remaining_payment_amount = payment_amount - total_refunded_amount - total_reversed_amount
+      remaining_payment_amount = payment_amount - total_refunded_or_pending - total_reversed_amount
       [remaining_payment_amount, account.balance].min
     end
 
