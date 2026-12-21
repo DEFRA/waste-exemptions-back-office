@@ -4,12 +4,12 @@ require "rails_helper"
 
 module WasteExemptionsEngine
   RSpec.describe Payment do
-    describe "#total_refunded_amount" do
+    describe "#total_refunded_or_pending" do
       let(:payment) { create(:payment, :success, payment_amount: 100, payment_type: Payment::PAYMENT_TYPE_BANK_TRANSFER) }
 
       context "when there are no refunds for the payment" do
         it "returns 0" do
-          expect(payment.total_refunded_amount).to eq(0)
+          expect(payment.total_refunded_or_pending).to eq(0)
         end
       end
 
@@ -20,7 +20,7 @@ module WasteExemptionsEngine
         end
 
         it "returns the sum of all refund amounts" do
-          expect(payment.total_refunded_amount).to eq(50)
+          expect(payment.total_refunded_or_pending).to eq(50)
         end
       end
 
@@ -33,7 +33,7 @@ module WasteExemptionsEngine
         end
 
         it "does not count it" do
-          expect(payment.total_refunded_amount).to eq(0)
+          expect(payment.total_refunded_or_pending).to eq(0)
         end
       end
     end
