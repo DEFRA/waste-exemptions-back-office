@@ -1,0 +1,50 @@
+<% content_for :title, t(".title") %>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    <%= render("waste_exemptions_engine/shared/back", back_path: registration_card_refunds_path(registration_reference: @resource.reference)) %>
+  </div>
+</div>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-l">
+      <%= t(".heading") %>
+    </h1>
+
+    <%= form_for @card_refund_form,
+                 url: registration_card_refunds_path(registration_reference: @resource.reference),
+                 builder: GOVUKDesignSystemFormBuilder::FormBuilder,
+                 method: :post do |f| %>
+      <%= render partial: "waste_exemptions_engine/shared/error_summary", locals: { f: f } %>
+
+      <table class="govuk-table">
+        <tbody class="govuk-table__body">
+          <tr class="govuk-table__row">
+            <th scope="row" class="govuk-table__header"><%= t(".total_amount_paid") %></th>
+            <td class="govuk-table__cell govuk-!-text-align-right no-wrap" id="total-amount-paid">
+              <%= display_pence_as_pounds_sterling_and_pence(pence: @payment.payment_amount) %>
+            </td>
+          </tr>
+          <tr class="govuk-table__row">
+            <th scope="row" class="govuk-table__header"><%= t(".refund_amount") %></th>
+            <td class="govuk-table__cell govuk-!-text-align-right no-wrap" id="refund-amount">
+              <%= display_pence_as_pounds_sterling_and_pence(pence: @payment.available_refund_amount) %>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <%= f.govuk_text_area :comments,
+                            label: { text: t(".reason"), size: "m" },
+                            rows: 5,
+                            link_errors: true %>
+
+      <div class="govuk-form-group">
+        <%= f.submit t(".confirm_button"), class: "govuk-button", "data-module": "govuk-button" %>
+      </div>
+
+      <%= f.hidden_field :payment_id, value: @payment.id %>
+    <% end %>
+  </div>
+</div>

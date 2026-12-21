@@ -30,6 +30,7 @@ en:
             date: Date
             reference: Reference
             comments: Reason
+            status: Status
             amount: Amount
 
         balance:
@@ -42,6 +43,7 @@ en:
           record_refund: Record a refund
           reverse_payment: Reverse a payment
           charge_adjustment: Increase or reduce a charge
+          refund_card_payment: Refund a card payment
         add_payment: Record a payment
 
     charge_breakdown:
