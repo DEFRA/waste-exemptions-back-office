@@ -51,6 +51,12 @@ module Reports
         end
       end
 
+      it "does not include registrations waiting for payment" do
+        pending_registration = create(:registration, registration_exemptions: build_list(:registration_exemption, 1, :pending))
+
+        expect(csv).not_to include(pending_registration.reference)
+      end
+
       context "with multi-site registrations" do
         let!(:multisite_reg) { create(:registration, :multisite_complete) }
 
