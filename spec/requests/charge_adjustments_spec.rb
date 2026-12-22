@@ -136,6 +136,21 @@ RSpec.describe "Charge Adjustments" do
             post registration_charge_adjustments_path(registration_reference: registration.reference), params: valid_params
           end.to have_enqueued_job(SendProofOfPaymentJob).with(reference: registration.reference)
         end
+
+        it "activates a registration waiting for payment when a decrease clears the balance" do
+          pending_registration = create(:registration, registration_exemptions: build_list(:registration_exemption, 2, :pending))
+          pending_registration.account.orders << create(:order,
+                                                        charge_detail: build(:charge_detail,
+                                                                             registration_charge_amount: 3_000,
+                                                                             band_charge_details: []))
+          valid_params[:charge_adjustment_form][:adjustment_type] = "decrease"
+
+          post registration_charge_adjustments_path(registration_reference: pending_registration.reference), params: valid_params
+
+          expect(pending_registration.reload.registration_exemptions).to all(
+            have_attributes(state: "active", registered_on: Time.zone.today, expires_on: be_present)
+          )
+        end
       end
 
       context "with invalid params" do

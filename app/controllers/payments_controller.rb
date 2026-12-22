@@ -9,6 +9,7 @@ class PaymentsController < ApplicationController
 
   def create
     if add_payment_form.submit(payment_params)
+      ActivatePendingRegistrationService.run(registration: resource)
       SendRegistrationConfirmationWhenBalanceFullyPaidJob.perform_later(reference: resource.reference)
       SendProofOfPaymentJob.perform_later(reference: resource.reference)
 

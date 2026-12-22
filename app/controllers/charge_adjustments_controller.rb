@@ -15,6 +15,7 @@ class ChargeAdjustmentsController < ApplicationController
 
     if @charge_adjustment_form.submit(charge_adjustment_params)
       flash[:success] = t(".success")
+      ActivatePendingRegistrationService.run(registration: @resource)
       SendRegistrationConfirmationWhenBalanceFullyPaidJob.perform_later(reference: @resource.reference)
       SendProofOfPaymentJob.perform_later(reference: @resource.reference)
       redirect_to registration_payment_details_path(registration_reference: @resource.reference)

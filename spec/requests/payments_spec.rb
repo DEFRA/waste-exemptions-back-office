@@ -36,6 +36,15 @@ RSpec.describe "Add Payment Forms" do
     end
   end
 
+  def pending_registration_owing(amount)
+    registration = create(:registration, registration_exemptions: build_list(:registration_exemption, 2, :pending))
+    registration.account.orders << create(:order,
+                                          charge_detail: build(:charge_detail,
+                                                               registration_charge_amount: amount,
+                                                               band_charge_details: []))
+    registration
+  end
+
   describe "GET /registrations/:registration_reference/payments" do
 
     before { get registration_add_payment_form_path(registration.reference) }
@@ -176,6 +185,28 @@ RSpec.describe "Add Payment Forms" do
 
       it "triggers the SendProofOfPaymentJob job" do
         expect(SendProofOfPaymentJob).to have_been_enqueued.with(reference: registration.reference)
+      end
+
+      context "when the payment clears the balance of a registration waiting for payment" do
+        let(:registration) { pending_registration_owing(13_823) }
+
+        it "activates the registration" do
+          expect(registration.reload.registration_exemptions).to all(
+            have_attributes(state: "active", registered_on: Time.zone.today, expires_on: be_present)
+          )
+        end
+
+        it "records who added the payment in the change history", :versioning do
+          expect(registration.versions.last.whodunnit).to eq(user.id.to_s)
+        end
+      end
+
+      context "when the payment does not clear the balance of a registration waiting for payment" do
+        let(:registration) { pending_registration_owing(13_824) }
+
+        it "leaves the registration pending" do
+          expect(registration.reload.registration_exemptions).to all(have_attributes(state: "pending"))
+        end
       end
     end
 
