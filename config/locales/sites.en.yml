@@ -13,6 +13,7 @@ en:
         actions: "Actions"
       states:
         active: active
+        pending: inactive - payment pending
         deregistered: deregistered
         expired: expired
       actions:

@@ -35,6 +35,18 @@ RSpec.describe "Sites" do
       it_behaves_like "includes the correct content"
     end
 
+    context "when registration is waiting for payment" do
+      let(:registration) { create(:registration, registration_exemptions: build_list(:registration_exemption, 1, :pending)) }
+
+      before { registration.registration_exemptions.first.update!(address: registration.site_address) }
+
+      it "shows the site as inactive" do
+        get "/registrations/#{registration.reference}/sites"
+
+        expect(response.body).to include("Inactive - payment pending")
+      end
+    end
+
     context "when registration is multi-site" do
       let(:registration) { create(:registration, :multisite_complete) }
       let(:site_address) { registration.site_addresses.first }

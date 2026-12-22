@@ -22,11 +22,10 @@ module RegistrationsHelper
   end
 
   def registration_date_range(resource)
-    created_on = resource.created_at.strftime("%-d %B %Y")
-    if resource.respond_to?(:expires_on)
-      "(#{created_on} to #{resource.expires_on.strftime('%-d %B %Y')})"
+    if resource.try(:expires_on).present?
+      "(#{resource.registered_on.strftime('%-d %B %Y')} to #{resource.expires_on.strftime('%-d %B %Y')})"
     else
-      "(created on #{created_on})"
+      "(created on #{resource.created_at.strftime('%-d %B %Y')})"
     end
   end
 

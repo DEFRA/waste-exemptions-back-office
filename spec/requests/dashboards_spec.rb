@@ -95,6 +95,17 @@ RSpec.describe "Dashboards" do
         end
       end
 
+      context "when the SearchService returns a registration waiting for payment" do
+        let(:registration) { create(:registration, registration_exemptions: build_list(:registration_exemption, 1, :pending)) }
+        let(:results) { Kaminari.paginate_array([registration]).page(1) }
+
+        it "shows the registration as inactive" do
+          get "/", params: { term: "foo" }
+
+          expect(response.body).to include("inactive - payment pending")
+        end
+      end
+
       context "when the SearchService returns a registration with no outstanding charge" do
         let(:registration) { create(:registration) }
         let(:results) { Kaminari.paginate_array([registration]).page(1) }

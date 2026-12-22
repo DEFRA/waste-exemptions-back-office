@@ -78,6 +78,14 @@ RSpec.describe DashboardsHelper do
       end
     end
 
+    context "when the registration is waiting for payment" do
+      let(:result) { build(:registration, registration_exemptions: build_list(:registration_exemption, 1, :pending)) }
+
+      it "returns the inactive payment pending status" do
+        expect(helper.status_tag_for(result)).to eq("inactive_payment_pending")
+      end
+    end
+
     context "when a deregistered registration has an outstanding charge" do
       let(:result) do
         create(:registration, registration_exemptions: build_list(:registration_exemption, 1, :ceased))

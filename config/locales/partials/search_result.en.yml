@@ -12,6 +12,7 @@ en:
       statuses:
         active: "active"
         pending_payment: "active - pending payment"
+        inactive_payment_pending: "inactive - payment pending"
         pending: "not yet submitted"
         revoked: "revoked"
         ceased: "ceased"

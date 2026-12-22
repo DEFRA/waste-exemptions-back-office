@@ -82,6 +82,18 @@ RSpec.describe "Registrations" do
         end
       end
 
+      it "labels a registration waiting for payment as inactive" do
+        pending_registration = create(:registration, registration_exemptions: build_list(:registration_exemption, 1, :pending))
+
+        get "/registrations/#{pending_registration.reference}"
+
+        aggregate_failures do
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include("Registration details for #{pending_registration.reference} (Inactive - payment pending)")
+          expect(response.body).to include("(created on #{Time.zone.today.strftime('%-d %B %Y')})")
+        end
+      end
+
       it "pluralises the linked site count for multisite registrations" do
         multisite_registration = create(:registration, :multisite_complete)
 

@@ -10,11 +10,13 @@ en:
     statuses:
       active: "Active"
       pending_payment: "Active - pending payment"
+      pending: "Inactive - payment pending"
       expired: "Expired"
       ceased: "Ceased"
       revoked: "Revoked"
     heading_statuses:
       pending_payment: "Pending payment"
+      pending: "Inactive - payment pending"
       expired: "Expired"
       ceased: "Ceased"
       revoked: "Revoked"

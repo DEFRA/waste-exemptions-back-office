@@ -45,11 +45,23 @@ RSpec.describe RegistrationsHelper do
 
   describe "#registration_date_range" do
     context "with a registration" do
-      let(:registration) { create(:registration) }
+      let(:registration) do
+        create(:registration,
+               registration_exemptions: build_list(:registration_exemption, 1,
+                                                   registered_on: Date.new(2026, 1, 20), expires_on: Date.new(2029, 1, 19)))
+      end
 
-      it do
+      it "starts from the date the registration became active" do
+        expect(helper.registration_date_range(registration)).to eq "(20 January 2026 to 19 January 2029)"
+      end
+    end
+
+    context "with a registration waiting for payment" do
+      let(:registration) { create(:registration, registration_exemptions: build_list(:registration_exemption, 1, :pending)) }
+
+      it "shows the date it was created" do
         expect(helper.registration_date_range(registration))
-          .to eq "(#{registration.created_at.strftime('%-d %B %Y')} to #{registration.expires_on.strftime('%-d %B %Y')})"
+          .to eq "(created on #{registration.created_at.strftime('%-d %B %Y')})"
       end
     end
 
@@ -95,6 +107,14 @@ RSpec.describe RegistrationsHelper do
 
       it "returns the pending payment status" do
         expect(helper.registration_status(registration)).to eq "Active - pending payment"
+      end
+    end
+
+    context "when the registration is waiting for payment" do
+      let(:registration_exemptions) { build_list(:registration_exemption, 1, :pending) }
+
+      it "returns the inactive payment pending status" do
+        expect(helper.registration_status(registration)).to eq "Inactive - payment pending"
       end
     end
 
@@ -157,6 +177,14 @@ RSpec.describe RegistrationsHelper do
 
       it "returns the pending payment suffix" do
         expect(helper.registration_status_heading_suffix(registration)).to eq " (Pending payment)"
+      end
+    end
+
+    context "when the registration is waiting for payment" do
+      let(:registration_exemptions) { build_list(:registration_exemption, 1, :pending) }
+
+      it "returns the inactive payment pending suffix" do
+        expect(helper.registration_status_heading_suffix(registration)).to eq " (Inactive - payment pending)"
       end
     end
 
