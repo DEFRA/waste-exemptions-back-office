@@ -8,6 +8,7 @@ module CanDeactivateExemption
 
     aasm column: :state do
       state :active
+      state :pending
       state :ceased
       state :expired
       state :revoked

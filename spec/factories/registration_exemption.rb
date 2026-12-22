@@ -10,6 +10,12 @@ FactoryBot.define do
       state { "active" }
     end
 
+    trait :pending do
+      state { "pending" }
+      registered_on { nil }
+      expires_on { nil }
+    end
+
     trait :ceased do
       state { "ceased" }
       deregistration_message { "Ceased for reasons" }

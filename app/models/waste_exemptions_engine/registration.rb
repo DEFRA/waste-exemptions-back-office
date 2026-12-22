@@ -80,11 +80,12 @@ module WasteExemptionsEngine
       permit_application_status.present?
     end
 
-    # rubocop:disable-next Metrics/CyclomaticComplexity
+    # rubocop:disable-next Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     def state
       raise "A Registration must have at least one RegistrationExemption." if registration_exemptions.empty?
 
       return "active" if registration_exemptions.any?(&:active?)
+      return "pending" if registration_exemptions.any?(&:pending?)
       return "revoked" if registration_exemptions.any?(&:revoked?)
       return "expired" if registration_exemptions.any?(&:expired?)
 

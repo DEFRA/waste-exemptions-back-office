@@ -19,6 +19,8 @@ module WasteExemptionsEngine
     def site_status
       if registration_exemptions.any? { |re| re.state == "active" }
         "active"
+      elsif registration_exemptions.any? { |re| re.state == "pending" }
+        "pending"
       elsif registration_exemptions.any? { |re| re.state == "expired" }
         "expired"
       else

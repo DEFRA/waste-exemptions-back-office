@@ -571,7 +571,7 @@ RSpec.describe WasteExemptionsEngine::Registration do
   end
 
   describe "#state" do
-    %w[active ceased revoked expired].each do |state|
+    %w[active pending ceased revoked expired].each do |state|
       context "when all of the registration's exemption registrations are #{state}" do
         let(:registration) do
           registration = create(:registration)

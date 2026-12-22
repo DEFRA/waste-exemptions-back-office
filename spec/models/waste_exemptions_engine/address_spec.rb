@@ -155,6 +155,12 @@ RSpec.describe WasteExemptionsEngine::Address do
         it_behaves_like "returns site status", "active"
       end
 
+      context "when registration has pending exemptions" do
+        let(:registration_exemptions) { create_list(:registration_exemption, 2, :pending) }
+
+        it_behaves_like "returns site status", "pending"
+      end
+
       context "when registration has any expired exemptions" do
         let(:registration_exemptions) do
           [
