@@ -70,6 +70,15 @@ RSpec.describe DeregistrationService do
                 expect(re.versions.first.whodunnit).to eq(admin_team_user.email)
               end
             end
+
+            it "records the deregistration in the registration's change history", :versioning do
+              expect { dereg_service.deregister!(:revoke, deregistration_message) }
+                .to change { registration.versions.count }
+                .by(1)
+
+              expect(registration.versions.last.whodunnit).to eq(admin_team_user.email)
+              expect(registration.reload.reason_for_change).to eq(deregistration_message)
+            end
           end
 
           context "when only some of its registration_exemptions are active" do
