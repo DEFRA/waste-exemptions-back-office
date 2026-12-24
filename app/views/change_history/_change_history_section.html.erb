@@ -1,5 +1,6 @@
 <% first = true%>
 <% version[:changed].each do |change_row| %>
+  <% label = t(".labels.#{change_row[1]}") unless change_row[1] == "registration_exemptions.state" %>
   <tr class="govuk-table__row">
     <td class="govuk-table__cell--no-border">
       <% if first %>
@@ -7,12 +8,19 @@
       <% end %>
     </td>
     <td class="govuk-table__cell--no-border">
-      <strong><%= t(".labels.#{change_row[1]}") %>:</strong><br/>
+      <% if label %>
+        <strong><%= label %>:</strong><br/>
+      <% end %>
       <%= change_row[3].to_s.gsub("\n", "<br/>").html_safe %>
     </td>
     <td class="govuk-table__cell--no-border">
-      <strong><%= t(".labels.#{change_row[1]}") %>:</strong><br/>
+      <% if label %>
+        <strong><%= label %>:</strong><br/>
+      <% end %>
       <%= change_row[2].to_s.gsub("\n", "<br/>").html_safe %>
+    </td>
+    <td class="govuk-table__cell--no-border">
+      <%= change_row[4] %>
     </td>
     <td class="govuk-table__cell--no-border">
       <% if first %>
@@ -28,5 +36,5 @@
   <% first = false%>
 <% end %>
 <tr>
-  <td class="govuk-table__cell" colspan="5"></td>
+  <td class="govuk-table__cell" colspan="6"></td>
 </tr>

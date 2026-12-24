@@ -9,12 +9,13 @@ class DeregistrationService
     @resource = resource
   end
 
-  def deregister!(state_transition, deregistration_message)
+  def deregister!(state_transition, deregistration_message, record_history: true)
     return unless current_user.can?(:deregister, resource)
 
     if resource.is_a?(WasteExemptionsEngine::Registration) || resource.is_a?(WasteExemptionsEngine::Address)
       resource.registration_exemptions.each do |re|
-        DeregistrationService.new(current_user, re).deregister!(state_transition, deregistration_message)
+        DeregistrationService.new(current_user, re)
+                             .deregister!(state_transition, deregistration_message, record_history: false)
       end
     else
       # Assign current_user's email address as version author
@@ -24,5 +25,21 @@ class DeregistrationService
         resource.update(deregistration_message: deregistration_message, deregistered_by: current_user.email)
       end
     end
+
+    record_change_history(deregistration_message) if record_history
+  end
+
+  private
+
+  def record_change_history(deregistration_message)
+    registration.registration_exemptions.reload
+    registration.reason_for_change = deregistration_message
+    # PaperTrail uses this as the version's date
+    registration.updated_at = Time.current
+    PaperTrail.request(whodunnit: current_user.email) { registration.paper_trail.save_with_version }
+  end
+
+  def registration
+    @registration ||= resource.is_a?(WasteExemptionsEngine::Registration) ? resource : resource.registration
   end
 end
