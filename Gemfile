@@ -55,7 +55,7 @@ gem "paper_trail"
 # Use the waste exemptions engine for the user journey from the local repo
 gem "waste_exemptions_engine",
     git: "https://github.com/DEFRA/waste-exemptions-engine",
-    branch: "main"
+    branch: "feature/RUBY-4621-wex-registration-is-not-complete-until-payment-is-received"
 
 # for handling EA Areas GeoJSON data
 gem "rgeo-geojson"

@@ -1,7 +1,7 @@
 GIT
   remote: https://github.com/DEFRA/waste-exemptions-engine
-  revision: 7a222ccca578eacb07f9be16c07c1af05ad05153
-  branch: main
+  revision: 5af874fbe45e138b3397d04bb8d233897b1120f8
+  branch: feature/RUBY-4621-wex-registration-is-not-complete-until-payment-is-received
   specs:
     waste_exemptions_engine (0.1.0)
       aasm (~> 5.5)
