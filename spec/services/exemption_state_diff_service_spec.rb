@@ -4,9 +4,10 @@ require "rails_helper"
 
 RSpec.describe ExemptionStateDiffService, :versioning do
   subject(:changes) do
-    described_class.run(older_version_json: older_version_json, newer_version_json: version_json)
+    described_class.run(older_version_json: older_version_json, newer_version_json: version_json, whodunnit: user_email)
   end
 
+  let(:user_email) { "user@wex.gov.uk" }
   let(:registration) do
     create(:registration, registration_exemptions: build_list(:registration_exemption, 3, :active))
   end
@@ -24,7 +25,7 @@ RSpec.describe ExemptionStateDiffService, :versioning do
   end
 
   def update_states(exemptions, state)
-    exemptions.each { |registration_exemption| registration_exemption.update!(state: state) }
+    exemptions.each { |registration_exemption| registration_exemption.update!(state: state, deregistered_by: user_email) }
     registration.reload
   end
 

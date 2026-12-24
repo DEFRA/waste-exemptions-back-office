@@ -85,7 +85,7 @@ RSpec.describe RestorationService do
       it "records the restoration in the registration's change history", :versioning do
         expect { restoration_service.restore!(restoration_message) }
           .to change { registration.versions.count }
-          .by(1)
+          .by(2)
 
         expect(registration.versions.last.whodunnit).to eq(admin_team_user.email)
         expect(registration.reload.reason_for_change).to eq(restoration_message)

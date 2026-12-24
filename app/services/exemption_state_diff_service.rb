@@ -2,11 +2,12 @@
 
 class ExemptionStateDiffService < WasteExemptionsEngine::BaseService
 
-  def run(older_version_json:, newer_version_json:)
+  def run(older_version_json:, newer_version_json:, whodunnit:)
     @older_version = JSON.parse(older_version_json.presence || "{}")
     @newer_version = JSON.parse(newer_version_json.presence || "{}")
+    @whodunnit = whodunnit
 
-    changes = exemption_changes.select { |change| change.deregistration? || change.restoration? }
+    changes = exemption_changes.select { |change| show?(change) }
     changes.group_by { |change| [change.previous_state, change.state] }.values.flat_map { |group| rows(group) }
   end
 
@@ -18,6 +19,11 @@ class ExemptionStateDiffService < WasteExemptionsEngine::BaseService
     @newer_version["registration_exemptions"].to_a.map do |exemption|
       ExemptionStateChange.new(older_exemptions[exemption["id"]], exemption, @newer_version["addresses"].to_a)
     end
+  end
+
+  # Ignore older deregistrations picked up by someone else's later change
+  def show?(change)
+    change.restoration? || (change.deregistration? && change.deregistered_by == @whodunnit)
   end
 
   def rows(changes)

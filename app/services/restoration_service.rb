@@ -12,6 +12,8 @@ class RestorationService
   def restore!(restoration_message, record_history: true)
     return unless current_user.can?(:restore, resource)
 
+    record_state_before_restoring if record_history
+
     if resource.is_a?(WasteExemptionsEngine::Registration)
       resource.registration_exemptions.each do |re|
         RestorationService.new(current_user, re).restore!(restoration_message, record_history: false)
@@ -29,6 +31,11 @@ class RestorationService
   end
 
   private
+
+  # Older deregistrations did not save a registration version
+  def record_state_before_restoring
+    registration.paper_trail.save_with_version
+  end
 
   def record_change_history(restoration_message)
     registration.registration_exemptions.reload

@@ -79,7 +79,7 @@ class RegistrationChangeHistoryService < WasteExemptionsEngine::BaseService
     newer_version_json = version.json
     changes = AuditTrailDiffService.run(older_version_json:, newer_version_json:)
     changes.select { |c| relevant_change?(c) } +
-      ExemptionStateDiffService.run(older_version_json:, newer_version_json:)
+      ExemptionStateDiffService.run(older_version_json:, newer_version_json:, whodunnit: version.whodunnit)
   end
 
   def relevant_change?(change)

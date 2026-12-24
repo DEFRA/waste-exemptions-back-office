@@ -65,6 +65,28 @@ RSpec.describe "Change History" do
         end
       end
 
+      context "when the exemptions were deregistered without saving a registration version" do
+        before do
+          PaperTrail.request(whodunnit: "previous_user@wex.gov.uk") { registration.registration_exemptions.each(&:revoke!) }
+        end
+
+        it "does not attribute the deregistration to a later change" do
+          registration.reload.update(contact_first_name: "New", reason_for_change: "Typo")
+          get "/registrations/#{registration.reference}/change_history"
+
+          expect(response.body).to include("Typo")
+          expect(response.body).not_to include("Revoked<br/>registration")
+        end
+
+        it "records the restoration" do
+          RestorationService.new(admin_team_user, registration.reload).restore!("Restored after review")
+          get "/registrations/#{registration.reference}/change_history"
+
+          expect(response.body).to include("Restored<br/>registration")
+          expect(response.body).to include("Restored after review")
+        end
+      end
+
       context "when the same reason is given each time" do
         before do
           travel_to(Date.new(2026, 3, 1)) { registration }
