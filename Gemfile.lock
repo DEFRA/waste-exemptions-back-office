@@ -8,7 +8,7 @@ GIT
 
 GIT
   remote: https://github.com/DEFRA/waste-exemptions-engine
-  revision: 414534059ba8d062197e2f61f37f4e3c42af58ec
+  revision: 72503c6b848ff821e3f8f4499f4dc632726bccd9
   branch: feature/RUBY-4624-wex-bo-initial-storm-padlock-integration-for-back-office-card-payments
   specs:
     waste_exemptions_engine (0.1.0)
