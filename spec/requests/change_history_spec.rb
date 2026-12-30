@@ -121,6 +121,24 @@ RSpec.describe "Change History" do
         end
       end
 
+      context "when the registration is revoked after a self-service edit" do
+        before do
+          edit_registration = WasteExemptionsEngine::FrontOfficeEditRegistration.create!(reference: registration.reference)
+          edit_registration.update!(contact_first_name: "New")
+          allow(WasteExemptionsEngine::RegistrationEditConfirmationEmailService).to receive(:run)
+          WasteExemptionsEngine::FrontOfficeEditCompletionService.run(edit_registration:)
+
+          DeregistrationService.new(admin_team_user, registration.reload).deregister!(:revoke, "Enforcement action")
+        end
+
+        it "records the deregistration" do
+          get "/registrations/#{registration.reference}/change_history"
+
+          expect(response.body).to include("Revoked<br/>registration")
+          expect(response.body).to include("Enforcement action")
+        end
+      end
+
       context "when a single exemption is ceased" do
         let(:registration_exemption) { registration.registration_exemptions.first }
 

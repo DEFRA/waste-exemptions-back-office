@@ -12,6 +12,8 @@ class DeregistrationService
   def deregister!(state_transition, deregistration_message, record_history: true)
     return unless current_user.can?(:deregister, resource)
 
+    record_state_before_deregistering if record_history
+
     if resource.is_a?(WasteExemptionsEngine::Registration) || resource.is_a?(WasteExemptionsEngine::Address)
       resource.registration_exemptions.each do |re|
         DeregistrationService.new(current_user, re)
@@ -30,6 +32,11 @@ class DeregistrationService
   end
 
   private
+
+  # Self-service edits recreate the exemptions after saving their registration version
+  def record_state_before_deregistering
+    registration.paper_trail.save_with_version
+  end
 
   def record_change_history(deregistration_message)
     registration.registration_exemptions.reload

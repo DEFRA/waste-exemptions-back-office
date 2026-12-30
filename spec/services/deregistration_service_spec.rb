@@ -74,7 +74,7 @@ RSpec.describe DeregistrationService do
             it "records the deregistration in the registration's change history", :versioning do
               expect { dereg_service.deregister!(:revoke, deregistration_message) }
                 .to change { registration.versions.count }
-                .by(1)
+                .by(2)
 
               expect(registration.versions.last.whodunnit).to eq(admin_team_user.email)
               expect(registration.reload.reason_for_change).to eq(deregistration_message)
