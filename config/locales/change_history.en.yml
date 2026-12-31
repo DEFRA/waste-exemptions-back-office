@@ -1,11 +1,18 @@
 en:
   change_history:
+    exemption_states:
+      active: "Active"
+      ceased: "Ceased"
+      revoked: "Revoked"
+      restored: "Restored"
+      registration: "registration"
     index:
       title: "Change history"
       heading: "Change history"
       date: "Date"
       changed_to: "Updated details"
       changed_from: "Previous details"
+      location: "Location"
       reason_for_change: "Reason for change"
       changed_by: "Changed by"
       view_registration: "View registration"
