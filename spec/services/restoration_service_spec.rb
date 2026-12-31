@@ -78,8 +78,17 @@ RSpec.describe RestorationService do
         exemption_count = registration.registration_exemptions.count
 
         expect { restoration_service.restore!(restoration_message) }
-          .to change(PaperTrail::Version, :count)
+          .to change { PaperTrail::Version.where(item_type: "WasteExemptionsEngine::RegistrationExemption").count }
           .by(exemption_count)
+      end
+
+      it "records the restoration in the registration's change history", :versioning do
+        expect { restoration_service.restore!(restoration_message) }
+          .to change { registration.versions.count }
+          .by(2)
+
+        expect(registration.versions.last.whodunnit).to eq(admin_team_user.email)
+        expect(registration.reload.reason_for_change).to eq(restoration_message)
       end
 
       it "records the restoration reason in the version", :versioning do

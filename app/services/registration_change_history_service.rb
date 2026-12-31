@@ -78,7 +78,8 @@ class RegistrationChangeHistoryService < WasteExemptionsEngine::BaseService
     older_version_json = version.previous&.json
     newer_version_json = version.json
     changes = AuditTrailDiffService.run(older_version_json:, newer_version_json:)
-    changes.select { |c| relevant_change?(c) }
+    changes.select { |c| relevant_change?(c) } +
+      ExemptionStateDiffService.run(older_version_json:, newer_version_json:, whodunnit: version.whodunnit)
   end
 
   def relevant_change?(change)
@@ -97,11 +98,11 @@ class RegistrationChangeHistoryService < WasteExemptionsEngine::BaseService
   end
 
   def reason_for_change(version, changes)
-    if changes.any? { |change| change[1].include?("registration_exemptions.") }
+    if changes.any? { |change| change[1].include?("registration_exemptions.expires_on") }
       return registration_exemption_reason(version)
     end
 
-    (version.next.present? ? version.next.reify.reason_for_change : version.item.reason_for_change) || nil
+    JSON.parse(version.json)["reason_for_change"]
   end
 
   def registration_exemption_reason(version)
